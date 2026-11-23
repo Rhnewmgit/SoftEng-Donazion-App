@@ -40,7 +40,7 @@ export default function Home() {
           <Link
             className={styles.primary} 
             href="/donor">
-            Doner Dashboard
+            Donor Dashboard
           </Link>
 
            {/* NEXT BUTTON    Organization     was      styles.secondary*/}
