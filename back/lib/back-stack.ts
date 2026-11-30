@@ -84,7 +84,7 @@ export class BackStack extends cdk.Stack {
     // /api/organization/ 
     const organizationLoginResource = organizationResource.addResource("login")
     const organizationPasswordresetResource = organizationResource.addResource("passwordreset")
-    const organizationListcentersResource = organizationResource.addResource("listcenters")
+    const organizationListCentersResource = organizationResource.addResource("listcenters")
     const organizationDashboardResource = organizationResource.addResource("dashboard")
     const organizationCategoryResource = organizationResource.addResource("category")
     const organizationCategoryitemResource = organizationResource.addResource("categoryitem")
@@ -268,17 +268,17 @@ export class BackStack extends cdk.Stack {
 
     donorListCenterResource.addMethod('POST', new apigw.LambdaIntegration(donorListcenter_fn, integration_parameters), response_parameters)
 
-    const organizationListCenter_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationListCenter", {
+    const organizationListCentersResource_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationListCenter", {
       runtime: lambda.Runtime.NODEJS_22_X,
       handler: "index.handler",
-      code: lambda.Code.fromAsset(path.join(__dirname, "donorListcenter")),
+      code: lambda.Code.fromAsset(path.join(__dirname, "listcenters")),
       vpc: vpc, // Reference the VPC defined above
       environment: environment,
       securityGroups: [securityGroup], // Associate the security group
       timeout: Duration.seconds(5), // Example timeout, adjust as needed
     })
 
-    donorListCenterResource.addMethod('POST', new apigw.LambdaIntegration(donorListcenter_fn, integration_parameters), response_parameters)
+    organizationListCentersResource.addMethod('POST', new apigw.LambdaIntegration(organizationListCentersResource_fn, integration_parameters), response_parameters)
 
 
 
