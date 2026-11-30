@@ -63,12 +63,12 @@ export class BackStack extends cdk.Stack {
     const donorResource = apiResource.addResource("donor")
     const donationcenterResource = apiResource.addResource("donationcenter")
     const organizationResource = apiResource.addResource("organization")
-    const mapResource = apiResource.addResource("map")
 
     // /api/donor/ 
     const donorDonateResource = donorResource.addResource("donate")
     const donorListCenterResource = donorResource.addResource("listcenter")
     const donorWishlistResource = donorResource.addResource("wishlist")
+    const donorMapResource = donorResource.addResource("map")
 
     // /api/donationcenter/ 
     const donationcenterRegisterResource = donationcenterResource.addResource("register")
@@ -84,7 +84,7 @@ export class BackStack extends cdk.Stack {
     // /api/organization/ 
     const organizationLoginResource = organizationResource.addResource("login")
     const organizationPasswordresetResource = organizationResource.addResource("passwordreset")
-    const organizationListcentersResource = organizationResource.addResource("listcenters")
+    const organizationListcenterResource = organizationResource.addResource("listcenter")
     const organizationDashboardResource = organizationResource.addResource("dashboard")
     const organizationCategoryResource = organizationResource.addResource("category")
     const organizationCategoryitemResource = organizationResource.addResource("categoryitem")
@@ -156,118 +156,91 @@ export class BackStack extends cdk.Stack {
       ],
     }
 
-    // Add a POST method to the '/organization/category/add' resource
-    const addCategory_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationAddCategory", {
-      runtime: lambda.Runtime.NODEJS_22_X,
-      handler: "index.handler",
-      code: lambda.Code.fromAsset(path.join(__dirname, "organizationAddCategory")),
-      vpc: vpc, // Reference the VPC defined above
-      environment: environment,
-      securityGroups: [securityGroup], // Associate the security group
-      timeout: Duration.seconds(5), // Example timeout, adjust as needed
-    })
+    function lambdaNodeProps(codeDir: string) {
+      return {
+        runtime: lambda.Runtime.NODEJS_22_X,
+        handler: "index.handler",
+        code: lambda.Code.fromAsset(path.join(__dirname, codeDir)),
+        vpc: vpc, // Reference the VPC defined above
+        environment: environment,
+        securityGroups: [securityGroup], // Associate the security group
+        timeout: Duration.seconds(5), // Example timeout, adjust as needed
+      }
+    }
+
+    function addMethodLambda(resource: cdk.aws_apigateway.Resource, httpMethod:string, nodeLambdaFn: cdk.aws_lambda_nodejs.NodejsFunction) {
+      resource.addMethod(httpMethod, new apigw.LambdaIntegration(nodeLambdaFn, integration_parameters), response_parameters)
+    }
+
+    // /api/organization/
+    const organizationPasswordReset_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationResetPassword", lambdaNodeProps("organizationPasswordReset"))
+    addMethodLambda(organizationPasswordresetResource, "POST", organizationPasswordReset_fn)
+
+    const organizationLogin_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationLogin", lambdaNodeProps("organizationLogin"))
+    addMethodLambda(organizationLoginResource, "POST", organizationLogin_fn)
+
+    const organizationDashboard_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationDashboard", lambdaNodeProps("organizationDashboard"))
+    addMethodLambda(organizationDashboardResource, "POST", organizationDashboard_fn)
+
+    const organizationListcenter_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationListcenter", lambdaNodeProps("default"))
+    addMethodLambda(organizationListcenterResource, "POST", organizationListcenter_fn)
+
+    // /api/organization/category/
+    const addCategory_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationAddCategory", lambdaNodeProps("organizationAddCategory"))
+    addMethodLambda(organizationCategoryAddResource, "POST", addCategory_fn)
+
+    const removeCategory_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationRemoveCategory", lambdaNodeProps("organizationRemoveCategory"))
+    addMethodLambda(organizationCategoryRemoveResource, "POST", removeCategory_fn)
+
+    const organizationCategoryList_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryList", lambdaNodeProps("default"))
+    addMethodLambda(organizationCategoryListResource, "POST", organizationCategoryList_fn)
+
+    // /api/organization/categoryitem/
+    const organizationCategoryItemAdd_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryItemAdd", lambdaNodeProps("default"))
+    addMethodLambda(organizationCategoryItemAddResource, "POST", organizationCategoryItemAdd_fn)
+
+    const organizationCategoryRemoveRemove_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryRemoveRemove", lambdaNodeProps("default"))
+    addMethodLambda(organizationCategoryRemoveRemoveResource, "POST", organizationCategoryRemoveRemove_fn)
+
+    const organizationCategoryEdit_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryEdit", lambdaNodeProps("default"))
+    addMethodLambda(organizationCategoryEditResource, "POST", organizationCategoryEdit_fn)
+
+
+    // /api/donationcenter/
+    const donationcenterLogin_fn = new lambdaNodejs.NodejsFunction(this, "DonationCenterLogin", lambdaNodeProps("donationCenterLogin"))
+    addMethodLambda(donationcenterLoginResource, "POST", donationcenterLogin_fn)
+
+    const donationcenterRegister_fn = new lambdaNodejs.NodejsFunction(this, "DonationCenterRegister", lambdaNodeProps("donationCenterRegister"))
+    addMethodLambda(donationcenterRegisterResource, "POST", donationcenterRegister_fn)
+
+    const donationcenterDelete_fn = new lambdaNodejs.NodejsFunction(this, "DonationCenterDelete", lambdaNodeProps("donationCenterDelete"))
+    addMethodLambda(donationcenterDeleteResource, "POST", donationcenterDelete_fn)
+
+    const donationcenterDashboard_fn = new lambdaNodejs.NodejsFunction(this, "DonationCenterDashboard", lambdaNodeProps("default"))
+    addMethodLambda(donationcenterDashboardResource, "POST", donationcenterDashboard_fn)
     
-    organizationCategoryAddResource.addMethod('POST', new apigw.LambdaIntegration(addCategory_fn, integration_parameters), response_parameters)
+    const donationcenterInventory_fn = new lambdaNodejs.NodejsFunction(this, "DonationCenterInventory", lambdaNodeProps("default"))
+    addMethodLambda(donationcenterInventoryResource, "POST", donationcenterInventory_fn)
 
-    const removeCategory_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationRemoveCategory", {
-      runtime: lambda.Runtime.NODEJS_22_X,
-      handler: "index.handler",
-      code: lambda.Code.fromAsset(path.join(__dirname, "organizationRemoveCategory")),
-      vpc: vpc, // Reference the VPC defined above
-      environment: environment,
-      securityGroups: [securityGroup], // Associate the security group
-      timeout: Duration.seconds(5), // Example timeout, adjust as needed
-    })
+    // /api/donationcenter/wishlist/  
+    const donationcenterWishlistAdd_fn = new lambdaNodejs.NodejsFunction(this, "DonationDenterWishlistAdd", lambdaNodeProps("default"))
+    addMethodLambda(donationcenterWishlistAddResource, "POST", donationcenterWishlistAdd_fn)
+
+    const donationcenterWishlistRemove_fn = new lambdaNodejs.NodejsFunction(this, "DonationDenterWishlistRemove", lambdaNodeProps("default"))
+    addMethodLambda(donationcenterWishlistRemoveResource, "POST", donationcenterWishlistRemove_fn)
+
+
+    // /api/donor
+    const donorListcenter_fn = new lambdaNodejs.NodejsFunction(this, "DonorListCenter", lambdaNodeProps("donorListCenter"))
+    addMethodLambda(donorListCenterResource, "POST", donorListcenter_fn)
+
+    const donorDonate_fn = new lambdaNodejs.NodejsFunction(this, "DonorDonate", lambdaNodeProps("default"))
+    addMethodLambda(donorDonateResource, "POST", donorDonate_fn)
+
+    const donorWishlist_fn = new lambdaNodejs.NodejsFunction(this, "DonorWishlist", lambdaNodeProps("default"))
+    addMethodLambda(donorWishlistResource, "POST", donorWishlist_fn)
     
-    organizationCategoryRemoveResource.addMethod('POST', new apigw.LambdaIntegration(removeCategory_fn, integration_parameters), response_parameters)
-
-
-    const organizationPasswordReset_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationResetPassword", {
-      runtime: lambda.Runtime.NODEJS_22_X,
-      handler: "index.handler",
-      code: lambda.Code.fromAsset(path.join(__dirname, "organizationPasswordReset")),
-      vpc: vpc, // Reference the VPC defined above
-      environment: environment,
-      securityGroups: [securityGroup], // Associate the security group
-      timeout: Duration.seconds(5), // Example timeout, adjust as needed
-    })
-
-    organizationPasswordresetResource.addMethod('POST', new apigw.LambdaIntegration(organizationPasswordReset_fn, integration_parameters), response_parameters)
-
-    const organizationLogin_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationLogin", {
-      runtime: lambda.Runtime.NODEJS_22_X,
-      handler: "index.handler",
-      code: lambda.Code.fromAsset(path.join(__dirname, "organizationLogin")),
-      vpc: vpc, // Reference the VPC defined above
-      environment: environment,
-      securityGroups: [securityGroup], // Associate the security group
-      timeout: Duration.seconds(5), // Example timeout, adjust as needed
-    })
-
-    organizationLoginResource.addMethod('POST', new apigw.LambdaIntegration(organizationLogin_fn, integration_parameters), response_parameters)
-
-    const organizationDashboard_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationDashboard", {
-      runtime: lambda.Runtime.NODEJS_22_X,
-      handler: "index.handler",
-      code: lambda.Code.fromAsset(path.join(__dirname, "organizationDashboard")),
-      vpc: vpc, // Reference the VPC defined above
-      environment: environment,
-      securityGroups: [securityGroup], // Associate the security group
-      timeout: Duration.seconds(5), // Example timeout, adjust as needed
-    })
-
-    organizationDashboardResource.addMethod('POST', new apigw.LambdaIntegration(organizationDashboard_fn, integration_parameters), response_parameters)
-
-
-    const donationcenterLogin_fn = new lambdaNodejs.NodejsFunction(this, "DonationCenterLogin", {
-      runtime: lambda.Runtime.NODEJS_22_X,
-      handler: "index.handler",
-      code: lambda.Code.fromAsset(path.join(__dirname, "donationCenterLogin")),
-      vpc: vpc, // Reference the VPC defined above
-      environment: environment,
-      securityGroups: [securityGroup], // Associate the security group
-      timeout: Duration.seconds(5), // Example timeout, adjust as needed
-    })
-
-    donationcenterLoginResource.addMethod('POST', new apigw.LambdaIntegration(donationcenterLogin_fn, integration_parameters), response_parameters)
-
-    const donationcenterRegister_fn = new lambdaNodejs.NodejsFunction(this, "DonationCenterRegister", {
-      runtime: lambda.Runtime.NODEJS_22_X,
-      handler: "index.handler",
-      code: lambda.Code.fromAsset(path.join(__dirname, "donationCenterRegister")),
-      vpc: vpc, // Reference the VPC defined above
-      environment: environment,
-      securityGroups: [securityGroup], // Associate the security group
-      timeout: Duration.seconds(5), // Example timeout, adjust as needed
-    })
-
-    donationcenterRegisterResource.addMethod('POST', new apigw.LambdaIntegration(donationcenterRegister_fn, integration_parameters), response_parameters)
-
-      const donationcenterDelete_fn = new lambdaNodejs.NodejsFunction(this, "DonationCenterDelete", {
-      runtime: lambda.Runtime.NODEJS_22_X,
-      handler: "index.handler",
-      code: lambda.Code.fromAsset(path.join(__dirname, "donationCenterDelete")),
-      vpc: vpc, // Reference the VPC defined above
-      environment: environment,
-      securityGroups: [securityGroup], // Associate the security group
-      timeout: Duration.seconds(5), // Example timeout, adjust as needed
-    })
-
-    donationcenterDeleteResource.addMethod('POST', new apigw.LambdaIntegration(donationcenterDelete_fn, integration_parameters), response_parameters)
-
-
-    const donorListcenter_fn = new lambdaNodejs.NodejsFunction(this, "DonorListCenter", {
-      runtime: lambda.Runtime.NODEJS_22_X,
-      handler: "index.handler",
-      code: lambda.Code.fromAsset(path.join(__dirname, "donorListcenter")),
-      vpc: vpc, // Reference the VPC defined above
-      environment: environment,
-      securityGroups: [securityGroup], // Associate the security group
-      timeout: Duration.seconds(5), // Example timeout, adjust as needed
-    })
-
-    donorListCenterResource.addMethod('POST', new apigw.LambdaIntegration(donorListcenter_fn, integration_parameters), response_parameters)
-
-
+    const donorMap_fn = new lambdaNodejs.NodejsFunction(this, "DonorMap", lambdaNodeProps("default"))
+    addMethodLambda(donorMapResource, "POST", donorMap_fn)
   }
 }
