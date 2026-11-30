@@ -268,6 +268,20 @@ export class BackStack extends cdk.Stack {
 
     donorListCenterResource.addMethod('POST', new apigw.LambdaIntegration(donorListcenter_fn, integration_parameters), response_parameters)
 
+    const organizationListCenter_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationListCenter", {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: "index.handler",
+      code: lambda.Code.fromAsset(path.join(__dirname, "donorListcenter")),
+      vpc: vpc, // Reference the VPC defined above
+      environment: environment,
+      securityGroups: [securityGroup], // Associate the security group
+      timeout: Duration.seconds(5), // Example timeout, adjust as needed
+    })
+
+    donorListCenterResource.addMethod('POST', new apigw.LambdaIntegration(donorListcenter_fn, integration_parameters), response_parameters)
+
+
+
 
   }
 }
