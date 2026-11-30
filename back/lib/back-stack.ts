@@ -280,6 +280,22 @@ export class BackStack extends cdk.Stack {
 
     organizationListCentersResource.addMethod('POST', new apigw.LambdaIntegration(organizationListCentersResource_fn, integration_parameters), response_parameters)
 
+    const organizationCategoryEditResource_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationEditCategoryItem", {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: "index.handler",
+      code: lambda.Code.fromAsset(path.join(__dirname, "edit")),
+      vpc: vpc, // Reference the VPC defined above
+      environment: environment,
+      securityGroups: [securityGroup], // Associate the security group
+      timeout: Duration.seconds(5), // Example timeout, adjust as needed
+    })
+
+    organizationCategoryEditResource.addMethod('POST', new apigw.LambdaIntegration(organizationCategoryEditResource_fn, integration_parameters), response_parameters)
+
+
+
+
+
 
 
 
