@@ -36,6 +36,12 @@ export default function Categories() {
   const [aCategoryName, setCategoryNameOfItemToRemove] = React.useState<Category>(emptyCategory)
   const currentCategoryToRemove = categories.find((cat) => cat.name === aCategoryName.name)
   const [aItemName, setItemNameOfItemToRemove] = React.useState<string>("")
+  
+  const [categoryNameWithItemToEdit, setCategoryNameWithItemToEdit] = React.useState<string>("")
+  const [oldItemName, setOldItemName] = React.useState<string>("")
+  const [newItemName, setNewItemName] = React.useState<string>("")
+  const [newLowPrice, setNewLowPrice] = React.useState<string>("")
+  const [newHighPrice, setNewHighPrice] = React.useState<string>("")
 
   const addCategory = async (newCategoryName: string) => {
     const trimmed = newCategoryName.trim();
@@ -330,11 +336,11 @@ export default function Categories() {
               <button type="button" className="button" disabled={!currentCategoryToRemove} onClick={() => removeItemFromCategory(aCategoryName, aItemName)}>Remove Item</button>
 
               <h2> Edit Item {selectedCategory.name}</h2>
-              <p><input type="text" placeholder="Category Name" </p>
-              <p><input type="text" placeholder="Item Name" </p>
-              <p><input type="text" placeholder="New Item Name" </p>
-              <p><input type="text" placeholder="" </p>
-              <p><input type="text" placeholder="" </p>
+              <p><input type="text" placeholder="Category Name" value={categoryNameWithItemToEdit} onChange={(e) => setCategoryNameWithItemToEdit} /></p>
+              <p><input type="text" placeholder="Item Name" value={oldItemName} onChange={(e) => setOldItemName} /></p>
+              <p><input type="text" placeholder="New Item Name" value={newItemName} onChange={(e) => setNewItemName} /></p>
+              <p><input type="text" placeholder="costLow" value={itemLowPrice} onChange={(e) => setNewLowPrice} /></p>
+              <p><input type="text" placeholder="costHigh" value={itemHighPrice} onChange={(e) => setNewHighPrice} /></p>
               <button type="button" className="button" disabled={} > </button>
 
 
