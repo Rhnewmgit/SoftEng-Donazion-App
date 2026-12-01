@@ -80,6 +80,7 @@ export class BackStack extends cdk.Stack {
     // /api/donationcenter/wishlist/  
     const donationcenterWishlistAddResource = donationcenterWishlistResource.addResource("add")
     const donationcenterWishlistRemoveResource = donationcenterWishlistResource.addResource("remove")
+    const donationcenterWishlistGetResource = donationcenterWishlistResource.addResource("get")
 
     // /api/organization/ 
     const organizationLoginResource = organizationResource.addResource("login")
@@ -87,15 +88,15 @@ export class BackStack extends cdk.Stack {
     const organizationListcenterResource = organizationResource.addResource("listcenter")
     const organizationDashboardResource = organizationResource.addResource("dashboard")
     const organizationCategoryResource = organizationResource.addResource("category")
-    const organizationCategoryitemResource = organizationResource.addResource("categoryitem")
+    const organizationCategoryItemResource = organizationResource.addResource("categoryitem")
     // /api/organization/category/
     const organizationCategoryAddResource = organizationCategoryResource.addResource("add")
     const organizationCategoryRemoveResource = organizationCategoryResource.addResource("remove")
     const organizationCategoryListResource = organizationCategoryResource.addResource("list")
     // /api/organization/categoryitem/
-    const organizationCategoryItemAddResource = organizationCategoryitemResource.addResource("add")
-    const organizationCategoryItemRemoveResource = organizationCategoryitemResource.addResource("remove")
-    const organizationCategoryItemEditResource = organizationCategoryitemResource.addResource("edit")
+    const organizationCategoryItemAddResource = organizationCategoryItemResource.addResource("add")
+    const organizationCategoryItemRemoveResource = organizationCategoryItemResource.addResource("remove")
+    const organizationCategoryItemEditResource = organizationCategoryItemResource.addResource("edit")
 
     // https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/aws-apigateway/README.md
     const integration_parameters = {
@@ -229,6 +230,8 @@ export class BackStack extends cdk.Stack {
     const donationcenterWishlistRemove_fn = new lambdaNodejs.NodejsFunction(this, "DonationDenterWishlistRemove", lambdaNodeProps("default"))
     addMethodLambda(donationcenterWishlistRemoveResource, "POST", donationcenterWishlistRemove_fn)
 
+    const donationcenterWishlistGet_fn = new lambdaNodejs.NodejsFunction(this, "DonationDenterWishlistGet", lambdaNodeProps("default"))
+    addMethodLambda(donationcenterWishlistGetResource, "POST", donationcenterWishlistGet_fn)
 
     // /api/donor
     const donorListcenter_fn = new lambdaNodejs.NodejsFunction(this, "DonorListCenter", lambdaNodeProps("donorListCenter"))
