@@ -330,12 +330,12 @@ export default function Categories() {
               <button type="button" className="button" disabled={!currentCategoryToRemove} onClick={() => removeItemFromCategory(aCategoryName, aItemName)}>Remove Item</button>
 
               <h2> Edit Item {selectedCategory.name}</h2>
-              <p></p>
-              <p></p>
-              <p></p>
-              <p></p>
-              <p></p>
-              <button> </button>
+              <p><input type="text" placeholder="Category Name" </p>
+              <p><input type="text" placeholder="Item Name" </p>
+              <p><input type="text" placeholder="New Item Name" </p>
+              <p><input type="text" placeholder="" </p>
+              <p><input type="text" placeholder="" </p>
+              <button type="button" className="button" disabled={} > </button>
 
 
 
