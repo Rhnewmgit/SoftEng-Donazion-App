@@ -80,6 +80,7 @@ export class BackStack extends cdk.Stack {
     // /api/donationcenter/wishlist/  
     const donationcenterWishlistAddResource = donationcenterWishlistResource.addResource("add")
     const donationcenterWishlistRemoveResource = donationcenterWishlistResource.addResource("remove")
+    const donationcenterWishlistGetResource = donationcenterWishlistResource.addResource("get")
 
     // /api/organization/ 
     const organizationLoginResource = organizationResource.addResource("login")
@@ -87,15 +88,16 @@ export class BackStack extends cdk.Stack {
     const organizationListcenterResource = organizationResource.addResource("listcenter")
     const organizationDashboardResource = organizationResource.addResource("dashboard")
     const organizationCategoryResource = organizationResource.addResource("category")
-    const organizationCategoryitemResource = organizationResource.addResource("categoryitem")
+    const organizationCategoryItemResource = organizationResource.addResource("categoryitem")
     // /api/organization/category/
     const organizationCategoryAddResource = organizationCategoryResource.addResource("add")
     const organizationCategoryRemoveResource = organizationCategoryResource.addResource("remove")
     const organizationCategoryListResource = organizationCategoryResource.addResource("list")
     // /api/organization/categoryitem/
-    const organizationCategoryItemAddResource = organizationCategoryitemResource.addResource("add")
-    const organizationCategoryRemoveRemoveResource = organizationCategoryitemResource.addResource("remove")
-    const organizationCategoryEditResource = organizationCategoryitemResource.addResource("edit")
+    const organizationCategoryItemAddResource = organizationCategoryItemResource.addResource("add")
+    const organizationCategoryItemRemoveResource = organizationCategoryItemResource.addResource("remove")
+    const organizationCategoryItemEditResource = organizationCategoryItemResource.addResource("edit")
+    const organizationCategoryItemGetResource = organizationCategoryItemResource.addResource("get")
 
     // https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/aws-apigateway/README.md
     const integration_parameters = {
@@ -192,18 +194,21 @@ export class BackStack extends cdk.Stack {
     const removeCategory_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationRemoveCategory", lambdaNodeProps("organizationRemoveCategory"))
     addMethodLambda(organizationCategoryRemoveResource, "POST", removeCategory_fn)
 
-    const organizationCategoryList_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryList", lambdaNodeProps("default"))
+    const organizationCategoryList_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryList", lambdaNodeProps("organizationCategoryList"))
     addMethodLambda(organizationCategoryListResource, "POST", organizationCategoryList_fn)
 
     // /api/organization/categoryitem/
     const organizationCategoryItemAdd_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryItemAdd", lambdaNodeProps("default"))
     addMethodLambda(organizationCategoryItemAddResource, "POST", organizationCategoryItemAdd_fn)
 
-    const organizationCategoryRemoveRemove_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryRemoveRemove", lambdaNodeProps("default"))
-    addMethodLambda(organizationCategoryRemoveRemoveResource, "POST", organizationCategoryRemoveRemove_fn)
+    const organizationCategoryItemRemove_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryItemRemove", lambdaNodeProps("organizationCategoryItemRemove"))
+    addMethodLambda(organizationCategoryItemRemoveResource, "POST", organizationCategoryItemRemove_fn)
 
-    const organizationCategoryEdit_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryEdit", lambdaNodeProps("default"))
-    addMethodLambda(organizationCategoryEditResource, "POST", organizationCategoryEdit_fn)
+    const organizationCategoryItemEdit_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryItemEdit", lambdaNodeProps("organizationCategoryItemEdit"))
+    addMethodLambda(organizationCategoryItemEditResource, "POST", organizationCategoryItemEdit_fn)
+
+    const organizationCategoryItemGet_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryItemGet", lambdaNodeProps("organizationCategoryItemGet"))
+    addMethodLambda(organizationCategoryItemGetResource, "POST", organizationCategoryItemGet_fn)
 
 
     // /api/donationcenter/
@@ -223,12 +228,14 @@ export class BackStack extends cdk.Stack {
     addMethodLambda(donationcenterInventoryResource, "POST", donationcenterInventory_fn)
 
     // /api/donationcenter/wishlist/  
-    const donationcenterWishlistAdd_fn = new lambdaNodejs.NodejsFunction(this, "DonationDenterWishlistAdd", lambdaNodeProps("default"))
+    const donationcenterWishlistAdd_fn = new lambdaNodejs.NodejsFunction(this, "DonationCenterWishlistAdd", lambdaNodeProps("donationCenterWishlistAdd"))
     addMethodLambda(donationcenterWishlistAddResource, "POST", donationcenterWishlistAdd_fn)
 
-    const donationcenterWishlistRemove_fn = new lambdaNodejs.NodejsFunction(this, "DonationDenterWishlistRemove", lambdaNodeProps("default"))
+    const donationcenterWishlistRemove_fn = new lambdaNodejs.NodejsFunction(this, "DonationCenterWishlistRemove", lambdaNodeProps("donationCenterWishlistRemove"))
     addMethodLambda(donationcenterWishlistRemoveResource, "POST", donationcenterWishlistRemove_fn)
 
+    const donationcenterWishlistGet_fn = new lambdaNodejs.NodejsFunction(this, "DonationCenterWishlistGet", lambdaNodeProps("donationCenterWishlistGet"))
+    addMethodLambda(donationcenterWishlistGetResource, "POST", donationcenterWishlistGet_fn)
 
     // /api/donor
     const donorListcenter_fn = new lambdaNodejs.NodejsFunction(this, "DonorListCenter", lambdaNodeProps("donorListCenter"))
