@@ -44,9 +44,6 @@ export const handler = async (event) => {
     }
 
     const { token, category } = event
-    if (!item?.trim()) {
-        return constructResponse(400, "No item provided");
-    }
     if (!category?.trim()) {
         return constructResponse(400, "No category provided");
     }
