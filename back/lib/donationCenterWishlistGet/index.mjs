@@ -67,6 +67,6 @@ export const handler = async (event) => {
         return constructResponse(200, result)
     }
     catch (err) {
-        return constructResponse(400, sqlErrorMessage(err))
+        return constructResponse(400, sqlErrorMessage(err, item))
     }
 }

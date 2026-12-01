@@ -97,6 +97,7 @@ export class BackStack extends cdk.Stack {
     const organizationCategoryItemAddResource = organizationCategoryItemResource.addResource("add")
     const organizationCategoryItemRemoveResource = organizationCategoryItemResource.addResource("remove")
     const organizationCategoryItemEditResource = organizationCategoryItemResource.addResource("edit")
+    const organizationCategoryItemGetResource = organizationCategoryItemResource.addResource("get")
 
     // https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/aws-apigateway/README.md
     const integration_parameters = {
@@ -200,11 +201,14 @@ export class BackStack extends cdk.Stack {
     const organizationCategoryItemAdd_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryItemAdd", lambdaNodeProps("default"))
     addMethodLambda(organizationCategoryItemAddResource, "POST", organizationCategoryItemAdd_fn)
 
-    const organizationCategoryItemRemove_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryItemRemove", lambdaNodeProps("default"))
+    const organizationCategoryItemRemove_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryItemRemove", lambdaNodeProps("organizationCategoryItemRemove"))
     addMethodLambda(organizationCategoryItemRemoveResource, "POST", organizationCategoryItemRemove_fn)
 
-    const organizationCategoryItemEdit_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryItemEdit", lambdaNodeProps("default"))
+    const organizationCategoryItemEdit_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryItemEdit", lambdaNodeProps("organizationCategoryItemEdit"))
     addMethodLambda(organizationCategoryItemEditResource, "POST", organizationCategoryItemEdit_fn)
+
+    const organizationCategoryItemGet_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryItemGet", lambdaNodeProps("organizationCategoryItemGet"))
+    addMethodLambda(organizationCategoryItemGetResource, "POST", organizationCategoryItemGet_fn)
 
 
     // /api/donationcenter/
