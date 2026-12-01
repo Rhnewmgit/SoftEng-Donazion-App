@@ -12,7 +12,7 @@ const jwt_secret = process.env.JWT_SECRET
 
 async function queryCategories() {
         const [rows] = await pool.execute('SELECT DISTINCT name FROM category');
-        return result = { categories: rows.map(row => row.name) };
+        return { categories: rows.map(row => row.name) };
 }
 
 export const handler = async (event) => {
