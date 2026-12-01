@@ -75,9 +75,6 @@ export const handler = async (event) => {
         const result = await queryWishlistItems(name)
         return constructResponse(200, result)
     }
-    // Should only trigger in the case that there is:
-    // - Connection issues to the database (Cannot connect in the first place or disconnect while using it).
-    // - Missing information that was supposed to be inputted.
     catch (err) {
         return constructResponse(400, sqlErrorMessage(err))
     }
