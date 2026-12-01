@@ -19,7 +19,7 @@ async function queryWishlistItems(center) {
 }
 
 async function insertWishlistItem(item, center) {
-    const query = 'INSERT INTO whislist_items (item_name, donation_center_name) VALUES (?, ?)';
+    const query = 'INSERT INTO wishlist_items (item_name, donation_center_name) VALUES (?, ?)';
     await pool.execute(query, [item, center]);
 }
 
@@ -36,6 +36,9 @@ function sqlErrorMessage(err) {
     else if (err.code === 'ER_BAD_FIELD_ERROR') {
         return "Inputted wishlist item cannot be found"
     }   
+    else if (err.code == 'ER_NO_REFERENCED_ROW_2' || err.errno === 1452) {
+        return "Provided item not yet registered with the organization in any category"
+    }
     else {
         return "SQL error: " + err
     }
