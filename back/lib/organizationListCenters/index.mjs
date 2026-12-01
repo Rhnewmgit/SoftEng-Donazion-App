@@ -32,6 +32,17 @@ export const handler = async (event) => {
 			body: JSON.stringify(result),
 		}
 	}
+	const token = event?.token;
+    // Token handling
+    try {
+        const data = jwt.verify(token, jwt_secret)
+        if (!data?.admin) {
+            return constructResponse(400, "Invalid token, log back in first.")
+        }
+    }
+    catch (err) {
+        return constructResponse(400, "Invalid token, log back in first: " + err?.message)
+    }
 	if (page < 1 || pageSize < 1) {
 		return constructResponse(400, `invalid pagination parameters: page ${page} with pageSize ${pageSize}`)
 	}
