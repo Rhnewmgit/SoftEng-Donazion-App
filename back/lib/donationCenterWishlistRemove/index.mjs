@@ -24,7 +24,7 @@ async function deleteWishlistItem(item, center) {
     return result?.affectedRows
 }
 
-function sqlErrorMessage(err) {
+function sqlErrorMessage(err, item) {
     if (err.code === 'PROTOCOL_CONNECTION_LOST' || err.code === 'ECONNREFUSED') {
         return "Database connection could not be secured"
     }
@@ -32,13 +32,13 @@ function sqlErrorMessage(err) {
         return "Missing required information to add a wishlist item"
     }
     else if (err.code === 'ER_DUP_ENTRY' || err.errno === 1062) {
-        return `Provided item already exists in the wishlist`
+        return `Provided item ${item} already exists in the wishlist`
     }
     else if (err.code === 'ER_BAD_FIELD_ERROR') {
-        return "Inputted wishlist item cannot be found"
+        return `Inputted wishlist item ${item} cannot be found`
     }   
     else if (err.code == 'ER_NO_REFERENCED_ROW_2' || err.errno === 1452) {
-        return "Provided item not yet registered with the organization in any category"
+        return `Provided item ${item} not yet registered with the organization in any category`
     }
     else {
         return "SQL error: " + err
@@ -82,6 +82,6 @@ export const handler = async (event) => {
     // - Connection issues to the database (Cannot connect in the first place or disconnect while using it).
     // - Missing information that was supposed to be inputted.
     catch (err) {
-        return constructResponse(400, sqlErrorMessage(err))
+        return constructResponse(400, sqlErrorMessage(err, item))
     }
 }
