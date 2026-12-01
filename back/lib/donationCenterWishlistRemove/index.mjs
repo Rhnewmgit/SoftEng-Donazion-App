@@ -19,8 +19,9 @@ async function queryWishlistItems(center) {
 }
 
 async function deleteWishlistItem(item, center) {
-    const query = 'DELETE FROM wishlist_items WHERE item_name = ? AND donation_center_name = ?';
-    await pool.execute(query, [item, center]);
+    const query = 'DELETE FROM wishlist_items WHERE item_name = ? AND donation_center_name = ?'
+    const [result] = await pool.execute(query, [item, center])
+    return result?.affectedRows
 }
 
 function sqlErrorMessage(err) {
@@ -71,7 +72,9 @@ export const handler = async (event) => {
     }
 
     try {
-        await deleteWishlistItem(item, name)
+        if (! await deleteWishlistItem(item, name)) {
+            return constructResponse(400, `${item} was already absent from the wishlist and could not be removed`)
+        }
         const result = await queryWishlistItems(name)
         return constructResponse(200, result)
     }

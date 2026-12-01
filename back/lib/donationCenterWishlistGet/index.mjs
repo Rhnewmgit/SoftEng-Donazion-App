@@ -44,10 +44,7 @@ export const handler = async (event) => {
 		event = JSON.parse(event.body)
 	}
 
-    const { name, token, item } = event
-    if (!item || String(item).trim() === '') {
-        return constructResponse(400, "No item provided");
-    }
+    const { name, token } = event
     const constructResponse = (code, payload) => {
         return {
             statusCode: code,
