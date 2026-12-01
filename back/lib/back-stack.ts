@@ -94,8 +94,8 @@ export class BackStack extends cdk.Stack {
     const organizationCategoryListResource = organizationCategoryResource.addResource("list")
     // /api/organization/categoryitem/
     const organizationCategoryItemAddResource = organizationCategoryitemResource.addResource("add")
-    const organizationCategoryRemoveRemoveResource = organizationCategoryitemResource.addResource("remove")
-    const organizationCategoryEditResource = organizationCategoryitemResource.addResource("edit")
+    const organizationCategoryItemRemoveResource = organizationCategoryitemResource.addResource("remove")
+    const organizationCategoryItemEditResource = organizationCategoryitemResource.addResource("edit")
 
     // https://github.com/aws/aws-cdk/blob/main/packages/aws-cdk-lib/aws-apigateway/README.md
     const integration_parameters = {
@@ -192,18 +192,18 @@ export class BackStack extends cdk.Stack {
     const removeCategory_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationRemoveCategory", lambdaNodeProps("organizationRemoveCategory"))
     addMethodLambda(organizationCategoryRemoveResource, "POST", removeCategory_fn)
 
-    const organizationCategoryList_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryList", lambdaNodeProps("default"))
+    const organizationCategoryList_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryList", lambdaNodeProps("organizationCategoryList"))
     addMethodLambda(organizationCategoryListResource, "POST", organizationCategoryList_fn)
 
     // /api/organization/categoryitem/
     const organizationCategoryItemAdd_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryItemAdd", lambdaNodeProps("default"))
     addMethodLambda(organizationCategoryItemAddResource, "POST", organizationCategoryItemAdd_fn)
 
-    const organizationCategoryRemoveRemove_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryRemoveRemove", lambdaNodeProps("default"))
-    addMethodLambda(organizationCategoryRemoveRemoveResource, "POST", organizationCategoryRemoveRemove_fn)
+    const organizationCategoryItemRemove_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryItemRemove", lambdaNodeProps("default"))
+    addMethodLambda(organizationCategoryItemRemoveResource, "POST", organizationCategoryItemRemove_fn)
 
-    const organizationCategoryEdit_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryEdit", lambdaNodeProps("default"))
-    addMethodLambda(organizationCategoryEditResource, "POST", organizationCategoryEdit_fn)
+    const organizationCategoryItemEdit_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationCategoryItemEdit", lambdaNodeProps("default"))
+    addMethodLambda(organizationCategoryItemEditResource, "POST", organizationCategoryItemEdit_fn)
 
 
     // /api/donationcenter/
