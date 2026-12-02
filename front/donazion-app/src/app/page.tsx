@@ -18,7 +18,7 @@ export default function Home() {
 
         <div className={styles.intro}>
           <h1>
-            DONATION{" "}
+            DONAZION{" "}
           </h1>
 
 
@@ -35,7 +35,7 @@ export default function Home() {
         <div className={styles.ctas}>
 
 
-          {/* NEXT BUTTON    Doner Dashboard*/}
+          {/* NEXT BUTTON    Donor Dashboard*/}
 
           <Link
             className={styles.primary} 
