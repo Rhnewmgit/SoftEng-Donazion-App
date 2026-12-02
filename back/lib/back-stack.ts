@@ -224,7 +224,7 @@ export class BackStack extends cdk.Stack {
     const donationcenterDashboard_fn = new lambdaNodejs.NodejsFunction(this, "DonationCenterDashboard", lambdaNodeProps("donationCenterDashboard"))
     addMethodLambda(donationcenterDashboardResource, "POST", donationcenterDashboard_fn)
     
-    const donationcenterInventory_fn = new lambdaNodejs.NodejsFunction(this, "DonationCenterInventory", lambdaNodeProps("default"))
+    const donationcenterInventory_fn = new lambdaNodejs.NodejsFunction(this, "DonationCenterInventory", lambdaNodeProps("donationCenterInventory"))
     addMethodLambda(donationcenterInventoryResource, "POST", donationcenterInventory_fn)
 
     // /api/donationcenter/wishlist/  
