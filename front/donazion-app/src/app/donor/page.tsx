@@ -107,17 +107,28 @@ export default function DonorDashboard() {
 
 
 
-        <div className={styles.ctas}>
+        <div className={styles.ctas} style={{maxWidth: 600 + 'px'}}>
 
 
-          {/* NEXT BUTTON    Doner Donation Box*/}
+          {/* NEXT BUTTON    Donor Donation Box*/}
 
           <Link
             className={styles.primary} 
             href="/donor/box">
             Prepare Donation Box
           </Link>
+          
+          <Link
+            className={styles.primary} 
+            href="/donor/wishlist">
+            Search Centers by Wishlist Item
+          </Link>
 
+          <Link
+            className={styles.primary} 
+            href="/donor/map">
+            Map of Donation Centers
+          </Link>
 
         </div>
 
