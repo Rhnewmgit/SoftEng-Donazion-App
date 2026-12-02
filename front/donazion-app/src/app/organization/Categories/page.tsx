@@ -35,6 +35,7 @@ export default function Categories() {
   const [itemHighPrice, setItemHighPrice] = React.useState<string>("")
   const [aCategoryName, setCategoryNameOfItemToRemove] = React.useState<string>("")
   const currentCategoryToRemove = categories.find((cat) => cat.name === aCategoryName)
+  const currentCategoryToEdit = categories.find((cat) => cat.name === aCategoryName)
   const [aItemName, setItemNameOfItemToRemove] = React.useState<string>("")
 
   const [categoryNameWithItemToEdit, setCategoryNameWithItemToEdit] = React.useState<string>("")
@@ -399,7 +400,7 @@ export default function Categories() {
               <p><input type="text" placeholder="New Item Name" value={newItemName} onChange={(e) => setNewItemName(e.target.value)} /></p>
               <p><input type="text" placeholder="costLow" value={newLowPrice} onChange={(e) => setNewLowPrice(e.target.value)} /></p>
               <p><input type="text" placeholder="costHigh" value={newHighPrice} onChange={(e) => setNewHighPrice(e.target.value)} /></p>
-              <button type="button" className="button" disabled={ } onclick={() =>         }>Edit Item</button>
+              <button type="button" className="button" disabled={!currentCategoryToEdit} onclick={() => { if (currentCategoryToEdit) { editItemFromCategory() } }         }>Edit Item</button>
 
 
 
