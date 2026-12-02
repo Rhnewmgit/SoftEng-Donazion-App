@@ -229,8 +229,10 @@ export default function Categories() {
   }
 
   const editItemFromCategory = async (category: Category, itemName: string, newItemName: string, costLow: number, costHigh: number) => {
-    const trimmed = itemName.trim();
-    if (!trimmed) return;
+    const oldTrimmed = itemName.trim();
+    const newTrimmed = newItemName.trim();
+    if (!oldTrimmed || !newTrimmed) return;
+    if (costLow < 0 || costHigh < 0 || costLow > costHigh) return;
     const token = localStorage.getItem("orgToken");
     try {
       const response = await fetch(`${API_URL}/api/organization/categoryitem/edit`, {
@@ -241,11 +243,10 @@ export default function Categories() {
         body: JSON.stringify({
           token: token,
           category: category.name,
-          itemName: trimmed,
-          newItemName: newItemName,
-          costLow: costLow,
-          costHigh: costHigh
-
+          itemName: oldTrimmed,
+          newItemName: newTrimmed,
+          costLow,
+          costHigh
         })
       });
       const data = await response.json();
@@ -253,60 +254,29 @@ export default function Categories() {
         alert(data.error || "Failed to edit category");
         return;
       }
-
-
-
-
+      const editedItem: Item = {
+        name: newTrimmed,
+        lowPrice: costLow,
+        highPrice: costHigh
+      }
       setCategories((prev) =>
         prev.map((cat) => {
           if (cat.name != category.name) {
             return cat;
           }
-          const hasItem = cat.items.some(
-            (item) =>
-              item.name.trim().toLowerCase() === trimmed.toLowerCase()
-          )
-
+          const hasItem = cat.items.some((item) => item.name.trim().toLowerCase() !== oldTrimmed.toLowerCase() && item.name.trim().toLowerCase() === newTrimmed.toLowerCase());
           if (hasItem) {
             return cat;
           }
-          const editedItem: Item = {
-            name: newItemName,
-            lowPrice: costLow,
-            highPrice: costHigh
-          }
-          return { ...cat, items: cat.items.filter((item) => item.name.trim().toLowerCase() != trimmed.toLowerCase()) }
+          const updatedItems = cat.items.map((item) => item.name.trim().toLowerCase() === oldTrimmed.toLowerCase() ? editedItem : item);
+          return { ...cat, items: updatedItems}
         }));
       setCategoryNameWithItemToEdit("");
       setOldItemName("");
       setNewItemName("");
       setNewLowPrice("");
       setNewHighPrice("");
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     }
-
-
-
-
     catch (error) {
       console.error("Error editing category item:", error);
       alert("Could not connect to the server.")
