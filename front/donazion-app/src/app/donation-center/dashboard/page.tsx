@@ -3,10 +3,33 @@ import Link from "next/link";
 import styles from "@/app/page.module.css";
 import { useRouter } from "next/navigation";
 import { useRequireDonLogin, logOutDon } from "@/lib/orgAuth";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+
+// REAL API: POST /api/donationcenter/login
+const API_URL = "https://plx0u8g05c.execute-api.us-east-2.amazonaws.com/prod";
+
+
+type DcDashResult = { statusCode: number; body: { itemCount?: number; value?: number; error?: string } };
+
+async function getDcDashboard(name: string, token: string): Promise<DcDashResult> {
+  try {
+    const response = await fetch(`${API_URL}/api/donationcenter/dashboard`, {
+      method: "POST",
+      body: JSON.stringify({ name, token }),
+    });
+    const data = await response.json();
+    if (response.status === 200) {
+      return { statusCode: 200, body: { itemCount: Number(data.itemCount ?? 0), value: Number(data.value ?? 0) } };
+    }
+    return { statusCode: response.status, body: { error: String(data) } };
+  } catch {
+    return { statusCode: 500, body: { error: "Could not reach the server" } };
+  }
+}
 
 
 export default function DonationCenterDashboard() {
+  
   useRequireDonLogin();
 
   interface DonationCenter {
@@ -19,11 +42,26 @@ export default function DonationCenterDashboard() {
   const [WishlistItem, setWishlistItem] = useState<string>("");
   const router = useRouter();
 
-// REAL API: POST /api/donationcenter/login
-const API_URL = "https://plx0u8g05c.execute-api.us-east-2.amazonaws.com/prod";
+
+  const [dash, setDash] = useState<{ itemCount: number; value: number } | null>(null);
+  const [dashError, setDashError] = useState("");
+
+  useEffect(() => {
+    async function loadDashboard() {
+      const name = localStorage.getItem("donName") ?? "";
+      const token = localStorage.getItem("donToken") ?? "";
+      const result = await getDcDashboard(name, token);
+      if (result.statusCode === 200) {
+        setDash({ itemCount: result.body.itemCount ?? 0, value: result.body.value ?? 0 });
+      } else {
+        setDashError(result.body.error ?? "Could not load dashboard");
+      }
+    }
+    loadDashboard();
+  }, []);
+
 
   const addWishlistItem = async () => {
-       
     }
 
   const removeWishlistItem = async () => {
@@ -76,9 +114,16 @@ const API_URL = "https://plx0u8g05c.execute-api.us-east-2.amazonaws.com/prod";
           
         <h1>Donation Center Dashboard</h1>
 
+        {dashError && <p style={{ color: "red" }}>{dashError}</p>}
+        {!dash && !dashError && <p>Loading...</p>}
+        {dash && (
+          <div>
+            <p>Items in inventory: {dash.itemCount}</p>
+            <p>Total value: ${dash.value.toFixed(2)}</p>
+          </div>
+        )}
         
-        
-
+      
           {/* NEXT BUTTON    List Inventory*/}
 
           <Link
