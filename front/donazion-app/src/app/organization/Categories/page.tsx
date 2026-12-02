@@ -212,7 +212,6 @@ export default function Categories() {
         alert(data.error || "Failed to remove category item.");
         return;
       }
-
       setCategories((prev) =>
         prev.map((cat) => {
           if (cat.name != category.name) {
@@ -229,7 +228,7 @@ export default function Categories() {
     }
   }
 
-  const editItemFromCategory = async (category: Category, itemName: string, newItemName: string, costLow: number, costHigh: number) {
+  const editItemFromCategory = async (category: Category, itemName: string, newItemName: string, costLow: number, costHigh: number) => {
     const trimmed = itemName.trim();
     if (!trimmed) return;
     const token = localStorage.getItem("orgToken");
@@ -256,6 +255,15 @@ export default function Categories() {
       }
 
 
+
+      try {
+        ;
+      }
+      catch (error) {
+        console.error("Error editing category item:", error);
+        alert("Could not connect to the server.")
+      }
+    }
   }
 
 
@@ -386,12 +394,12 @@ export default function Categories() {
               <button type="button" className="button" disabled={!currentCategoryToRemove} onClick={() => { if (currentCategoryToRemove) { removeItemFromCategory(currentCategoryToRemove, aItemName) } }}>Remove Item</button>
 
               <h2> Edit Item {selectedCategory.name}</h2>
-              <p><input type="text" placeholder="Category Name" value={categoryNameWithItemToEdit} onChange={(e) => setCategoryNameWithItemToEdit} /></p>
-              <p><input type="text" placeholder="Item Name" value={oldItemName} onChange={(e) => setOldItemName} /></p>
-              <p><input type="text" placeholder="New Item Name" value={newItemName} onChange={(e) => setNewItemName} /></p>
-              <p><input type="text" placeholder="costLow" value={newLowPrice} onChange={(e) => setNewLowPrice} /></p>
-              <p><input type="text" placeholder="costHigh" value={newHighPrice} onChange={(e) => setNewHighPrice} /></p>
-              <button type="button" className="button" disabled={ }          onclick={() => editItemFromCategory()}          >Edit Item</button>
+              <p><input type="text" placeholder="Category Name" value={categoryNameWithItemToEdit} onChange={(e) => setCategoryNameWithItemToEdit(e.target.value)} /></p>
+              <p><input type="text" placeholder="Item Name" value={oldItemName} onChange={(e) => setOldItemName(e.target.value)} /></p>
+              <p><input type="text" placeholder="New Item Name" value={newItemName} onChange={(e) => setNewItemName(e.target.value)} /></p>
+              <p><input type="text" placeholder="costLow" value={newLowPrice} onChange={(e) => setNewLowPrice(e.target.value)} /></p>
+              <p><input type="text" placeholder="costHigh" value={newHighPrice} onChange={(e) => setNewHighPrice(e.target.value)} /></p>
+              <button type="button" className="button" disabled={ } onclick={() =>         }>Edit Item</button>
 
 
 
