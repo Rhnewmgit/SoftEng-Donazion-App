@@ -33,10 +33,10 @@ export default function Categories() {
   const [itemName, setItemName] = React.useState<string>("")
   const [itemLowPrice, setItemLowPrice] = React.useState<string>("")
   const [itemHighPrice, setItemHighPrice] = React.useState<string>("")
-  const [aCategoryName, setCategoryNameOfItemToRemove] = React.useState<Category>(emptyCategory)
-  const currentCategoryToRemove = categories.find((cat) => cat.name === aCategoryName.name)
+  const [aCategoryName, setCategoryNameOfItemToRemove] = React.useState<string>("")
+  const currentCategoryToRemove = categories.find((cat) => cat.name === aCategoryName)
   const [aItemName, setItemNameOfItemToRemove] = React.useState<string>("")
-  
+
   const [categoryNameWithItemToEdit, setCategoryNameWithItemToEdit] = React.useState<string>("")
   const [oldItemName, setOldItemName] = React.useState<string>("")
   const [newItemName, setNewItemName] = React.useState<string>("")
@@ -190,28 +190,56 @@ export default function Categories() {
     }
   }
 
-
-
-
-
-
-
   const removeItemFromCategory = async (category: Category, itemName: string) => {
+    const trimmed = itemName.trim();
+    if (!trimmed) return;
+    const token = localStorage.getItem("orgToken");
+    try {
+      const response = await fetch(`${API_URL}/api/organization/categoryitem/remove`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          token: token,
+          category: category.name,
+          item: trimmed
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        alert(data.error || "Failed to remove category item.");
+        return;
+      }
+
+      setCategories((prev) =>
+        prev.map((cat) => {
+          if (cat.name != category.name) {
+            return cat;
+          }
+          return { ...cat, items: cat.items.filter((item) => item.name.trim().toLowerCase() != trimmed.toLowerCase()) }
+        }));
+      setCategoryNameOfItemToRemove("");
+      setItemNameOfItemToRemove("");
+    }
+    catch (error) {
+      console.error("Error removing category item:", error);
+      alert("Could not connect to the server.")
+    }
+  }
+
+
+
+
+
+  const editItemFromCategory = async (category: Category, itemName: string) {
     const trimmed = itemName.trim();
     if (!trimmed) return;
     const token = localStorage.getItem("orgToken");
 
 
 
-
-    try {
-      setCategoryNameOfItemToRemove("")
-      setItemNameOfItemToRemove("")
-    }
-    catch (error) {
-      console.error("Error removing item:", error);
-      alert("Could not connect to the server.")
-    }
   }
 
 
@@ -333,7 +361,7 @@ export default function Categories() {
               <h2> Remove Item {selectedCategory.name}</h2>
               <p><input type="text" placeholder="Category Name" value={aCategoryName} onChange={(e) => setCategoryNameOfItemToRemove(e.target.value)} /></p>
               <p><input type="text" placeholder="Item Name" value={aItemName} onChange={(e) => setItemNameOfItemToRemove(e.target.value)} /></p>
-              <button type="button" className="button" disabled={!currentCategoryToRemove} onClick={() => removeItemFromCategory(aCategoryName, aItemName)}>Remove Item</button>
+              <button type="button" className="button" disabled={!currentCategoryToRemove} onClick={() => { if (currentCategoryToRemove) { removeItemFromCategory(currentCategoryToRemove, aItemName) } }}>Remove Item</button>
 
               <h2> Edit Item {selectedCategory.name}</h2>
               <p><input type="text" placeholder="Category Name" value={categoryNameWithItemToEdit} onChange={(e) => setCategoryNameWithItemToEdit} /></p>
@@ -341,7 +369,7 @@ export default function Categories() {
               <p><input type="text" placeholder="New Item Name" value={newItemName} onChange={(e) => setNewItemName} /></p>
               <p><input type="text" placeholder="costLow" value={itemLowPrice} onChange={(e) => setNewLowPrice} /></p>
               <p><input type="text" placeholder="costHigh" value={itemHighPrice} onChange={(e) => setNewHighPrice} /></p>
-              <button type="button" className="button" disabled={} > </button>
+              <button type="button" className="button" disabled={ }          onclick={() => editItemFromCategory()}          >Edit Item</button>
 
 
 
