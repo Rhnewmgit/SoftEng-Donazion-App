@@ -188,7 +188,7 @@ export class BackStack extends cdk.Stack {
     addMethodLambda(organizationListcenterResource, "POST", organizationListcenter_fn)
 
     // /api/organization/category/
-    const addCategory_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationAddCategory", lambdaNodeProps("organizationAddCategory"))
+    const addCategory_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationAddCategory", lambdaNodeProps("organizationCategoryAdd"))
     addMethodLambda(organizationCategoryAddResource, "POST", addCategory_fn)
 
     const removeCategory_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationRemoveCategory", lambdaNodeProps("organizationRemoveCategory"))
