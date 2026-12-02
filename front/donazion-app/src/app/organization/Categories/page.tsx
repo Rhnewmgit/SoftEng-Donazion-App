@@ -229,18 +229,40 @@ export default function Categories() {
     }
   }
 
-
-
-
-
-  const editItemFromCategory = async (category: Category, itemName: string) {
+  const editItemFromCategory = async (category: Category, itemName: string, newItemName: string, costLow: number, costHigh: number) {
     const trimmed = itemName.trim();
     if (!trimmed) return;
     const token = localStorage.getItem("orgToken");
+    try {
+      const response = await fetch(`${API_URL}/api/organization/categoryitem/edit`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          token: token,
+          category: trimmed,
+          itemName: itemName,
+          newItemName: newItemName,
+          costLow: costLow,
+          costHigh: costHigh
 
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        alert(data.error || "Failed to edit category");
+        return;
+      }
 
 
   }
+
+
+
+
+
+
 
 
 
@@ -367,8 +389,8 @@ export default function Categories() {
               <p><input type="text" placeholder="Category Name" value={categoryNameWithItemToEdit} onChange={(e) => setCategoryNameWithItemToEdit} /></p>
               <p><input type="text" placeholder="Item Name" value={oldItemName} onChange={(e) => setOldItemName} /></p>
               <p><input type="text" placeholder="New Item Name" value={newItemName} onChange={(e) => setNewItemName} /></p>
-              <p><input type="text" placeholder="costLow" value={itemLowPrice} onChange={(e) => setNewLowPrice} /></p>
-              <p><input type="text" placeholder="costHigh" value={itemHighPrice} onChange={(e) => setNewHighPrice} /></p>
+              <p><input type="text" placeholder="costLow" value={newLowPrice} onChange={(e) => setNewLowPrice} /></p>
+              <p><input type="text" placeholder="costHigh" value={newHighPrice} onChange={(e) => setNewHighPrice} /></p>
               <button type="button" className="button" disabled={ }          onclick={() => editItemFromCategory()}          >Edit Item</button>
 
 
