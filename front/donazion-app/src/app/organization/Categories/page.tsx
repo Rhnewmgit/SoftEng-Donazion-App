@@ -240,8 +240,8 @@ export default function Categories() {
         },
         body: JSON.stringify({
           token: token,
-          category: trimmed,
-          itemName: itemName,
+          category: category.name,
+          itemName: trimmed,
           newItemName: newItemName,
           costLow: costLow,
           costHigh: costHigh
@@ -262,6 +262,19 @@ export default function Categories() {
           if (cat.name != category.name) {
             return cat;
           }
+          const hasItem = cat.items.some(
+            (item) =>
+              item.name.trim().toLowerCase() === trimmed.toLowerCase()
+          )
+
+          if (hasItem) {
+            return cat;
+          }
+          const editedItem: Item = {
+            name: newItemName,
+            lowPrice: costLow,
+            highPrice: costHigh
+          }
           return { ...cat, items: cat.items.filter((item) => item.name.trim().toLowerCase() != trimmed.toLowerCase()) }
         }));
       setCategoryNameWithItemToEdit("");
@@ -272,11 +285,10 @@ export default function Categories() {
 
 
 
-      const editedItem: Item = {
-        name: trimmed,
-        lowPrice: costLow,
-        highPrice: costHigh
-      }
+
+
+
+
 
 
 
