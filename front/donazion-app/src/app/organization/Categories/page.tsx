@@ -269,6 +269,27 @@ export default function Categories() {
       setNewItemName("");
       setNewLowPrice("");
       setNewHighPrice("");
+
+
+
+      const editedItem: Item = {
+        name: trimmed,
+        lowPrice: costLow,
+        highPrice: costHigh
+      }
+
+
+
+
+
+
+
+
+
+
+
+
+
     }
 
 
