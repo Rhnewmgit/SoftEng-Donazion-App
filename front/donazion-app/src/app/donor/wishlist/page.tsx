@@ -19,7 +19,7 @@ const PAGE_SIZE = 3
 async function searchDonationCenters(itemName: string, page: number): Promise<CenterSearchResult> {
   itemName = itemName?.trim()
   if (!itemName) {
-    return { statusCode: 500, body: { error: "No item provided" } }
+    return { statusCode: 400, body: { error: "No item provided" } }
   }
   try {
     const response = await fetch(`${API_URL}/api/donor/wishlist`, {
