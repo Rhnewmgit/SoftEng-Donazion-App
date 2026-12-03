@@ -1,87 +1,108 @@
-"use client";
-import {useState, useEffect} from "react";
-import Link from "next/link";
-import styles from "@/app/page.module.css";
+"use client"
+import { useState, useEffect } from "react"
+import Link from "next/link"
+import styles from "@/app/page.module.css"
 
-const API_URL = "https://plx0u8g05c.execute-api.us-east-2.amazonaws.com/prod";
+// REAL API: POST /api/donor/listcenter
+const API_URL = "https://plx0u8g05c.execute-api.us-east-2.amazonaws.com/prod"
 
 type CenterSearchResult = {
-	statusCode: number;
-	body: {centers?: {name: string}[]; error?: string};
-};
-
-const PAGE_SIZE = 3;
-
-async function searchDonationCenters(itemName: string, page: number): Promise<CenterSearchResult> {
-	try {
-		const response = await fetch(`${API_URL}/api/donor/wishlist`, {
-			method: "POST",
-			body: JSON.stringify({itemName, page, pageSize: PAGE_SIZE}),
-		});
-		const data = await response.json();
-		if (response.status === 200) return {statusCode: 200, body: {centers: data}};
-		return {statusCode: response.status, body: {error: String(data)}};
-	} catch {
-		return {statusCode: 500, body: {error: "Could not reach the server"}};
-	}
+  statusCode: number
+  body: {
+    centers?: { name: string }[]
+    error?: string
+  }
 }
 
-export default function SearchDonationCenter() {
-	// Constants / data
-	const [centers, setCenters] = useState<{name: string}[]>([]);
-	const [page, setPage] = useState(1);
-	const [error, setError] = useState("");
-	// const inputItem : HTMLInputElement = document.getElementById("inputItem") as HTMLInputElement
+const PAGE_SIZE = 3
 
-	async function loadCenters() {
-		setError("");
-		const result = await searchDonationCenters("Armchair", page); //TODO: get item from input
+async function searchDonationCenters(itemName: string, page: number): Promise<CenterSearchResult> {
+  if (!itemName?.trim) {
+    return { statusCode: 500, body: { error: "No item provided" } }
+  }
+  try {
+    const response = await fetch(`${API_URL}/api/donor/wishlist`, {
+      method: "POST",
+      body: JSON.stringify({ itemName, page, pageSize: PAGE_SIZE }),
+    })
+    const data = await response.json()
+    if (response.status === 200) return { statusCode: 200, body: data }
+    return { statusCode: response.status, body: { error: String(data) } }
+  } catch {
+    return { statusCode: 500, body: { error: "Could not reach the server" } }
+  }
+}
 
-		if (result.statusCode === 200) {
-			setCenters(result.body.centers ?? []);
-		} else {
-			setError(result.body.error ?? "Could not load donation centers");
-		}
-	}
-	// Runs when the page opens AND every time `page` changes
-	useEffect(() => {
-		loadCenters();
-	}, [page]);
+export default function DonorDashboard() {
+  // Constants / data
+  const [centers, setCenters] = useState<{ name: string }[]>([])
+  const [page, setPage] = useState(1)
+  const [error, setError] = useState("")
+  const [inputItem, setInputItem] = useState("")
 
-	return (
-		<div className={styles.page}>
-			<main className={styles.main}>
-				<h1>Search Donation Centers By Items On Their Wishlist</h1>
+  async function loadCenters() {
+    setError("")
+    if (!inputItem?.trim) {
+      return
+    }
+    const result = await searchDonationCenters(inputItem, page)
 
-				<h2>Donation Centers</h2>
+    if (result.statusCode === 200) {
+      setCenters(result.body.centers ?? [])
+    } else {
+      setError(result.body.error ?? "Could not load donation centers")
+    }
+  }
 
-				{error && <p style={{color: "red"}}>{error}</p>}
+  useEffect(() => {
+    loadCenters()
+  }, [page])
 
-				<ul>
-					{centers.map((center) => (
-						<li key={center.name}>{center.name}</li>
-					))}
-				</ul>
+  return (
+    <div className={styles.page}>
+      <main className={styles.main}>
+        <h1>Donor Dashboard</h1>
 
-				<p>Page {page}</p>
+        <h2>Donation Centers</h2>
 
-				<div className={styles.ctas}>
-					<button className={styles.primary} onClick={() => setPage(page - 1)} disabled={page === 1}>
-						← Previous
-					</button>
+        {error && <p style={{ color: "red" }}>{error}</p>}
 
-					<button className={styles.primary} onClick={() => setPage(page + 1)} disabled={centers.length < PAGE_SIZE}>
-						Next →
-					</button>
-				</div>
+        <ul>
+          {centers.map((center) => (
+            <li key={center.name}>{center.name}</li>
+          ))}
+        </ul>
 
-				<div className={styles.ctas} style={{maxWidth: 600 + "px"}}>
-					<input type="text" id="inputItem" placeholder="Enter an item"></input>
-					<button onClick={() => loadCenters()}>Search!</button>
-				</div>
+        <p>Page {page}</p>
 
-				<Link href="/donor">← back</Link>
-			</main>
-		</div>
-	);
+        <div className={styles.ctas}>
+          <button className={styles.primary} onClick={() => setPage(page - 1)} disabled={page === 1}>
+            ← Previous
+          </button>
+
+          <button className={styles.primary} onClick={() => setPage(page + 1)} disabled={centers.length < PAGE_SIZE}>
+            Next →
+          </button>
+        </div>
+
+        <div className={styles.ctas} style={{ maxWidth: 600 + "px" }}>
+          <input type="text" placeholder="Enter an item" value={inputItem} onChange={(e) => {
+            setInputItem(e.target.value)
+            setCenters([])
+            setPage(1)
+            }}></input>
+          <button
+            onClick={() => {
+              loadCenters()
+              setPage(1)
+            }}
+          >
+            Search!
+          </button>
+        </div>
+
+        <Link href="/">← back</Link>
+      </main>
+    </div>
+  )
 }
