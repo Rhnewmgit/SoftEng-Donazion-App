@@ -3,11 +3,6 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import styles from "@/app/page.module.css";
 
-
-
-
-
-
 // REAL API: POST /api/donor/listcenter
 const API_URL = "https://plx0u8g05c.execute-api.us-east-2.amazonaws.com/prod";
 
@@ -32,21 +27,12 @@ async function listDonationCenters(page: number): Promise<ListCentersResult> {
   }
 }
 
-
-
-
-
-
 export default function DonorDashboard() {
-
-    // Constants / data
+  // Constants / data
   const [centers, setCenters] = useState<{ name: string }[]>([]);
   const [page, setPage] = useState(1);
   const [error, setError] = useState("");
-
-
-
-    // functions
+  // functions
   // Runs when the page opens AND every time `page` changes
   useEffect(() => {
     async function loadCenters() {
@@ -61,34 +47,18 @@ export default function DonorDashboard() {
     }
     loadCenters();
   }, [page]);
-
-
-
-
   return (
-   <div className={styles.page}>
+    <div className={styles.page}>
       <main className={styles.main}>
-
-    
-
         <h1>Donor Dashboard</h1>
-
-
         <h2>Donation Centers</h2>
-
         {error && <p style={{ color: "red" }}>{error}</p>}
-
         <ul>
           {centers.map((center) => (
             <li key={center.name}>{center.name}</li>
           ))}
         </ul>
-
         <p>Page {page}</p>
-
-
-
-
         <div className={styles.ctas}>
           <button
             className={styles.primary}
@@ -96,7 +66,6 @@ export default function DonorDashboard() {
             disabled={page === 1}>
             ← Previous
           </button>
-
           <button
             className={styles.primary}
             onClick={() => setPage(page + 1)}
@@ -104,34 +73,24 @@ export default function DonorDashboard() {
             Next →
           </button>
         </div>
-
-
-
-        <div className={styles.ctas} style={{maxWidth: 600 + 'px'}}>
-
-
+        <div className={styles.ctas} style={{ maxWidth: 600 + 'px' }}>
           {/* NEXT BUTTON    Donor Donation Box*/}
-
           <Link
-            className={styles.primary} 
+            className={styles.primary}
             href="/donor/box">
             Prepare Donation Box
           </Link>
-          
           <Link
-            className={styles.primary} 
+            className={styles.primary}
             href="/donor/wishlist">
             Search Centers by Wishlist Item
           </Link>
-
           <Link
-            className={styles.primary} 
+            className={styles.primary}
             href="/donor/map">
             Map of Donation Centers
           </Link>
-
         </div>
-
         <Link href="/">← back</Link>
       </main>
     </div>
