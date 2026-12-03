@@ -4,6 +4,7 @@ import React from 'react';
 import styles from "@/app/page.module.css";
 import { useRequireOrgLogin, logOutOrg } from "@/lib/orgAuth";
 
+const API_URL = "https://plx0u8g05c.execute-api.us-east-2.amazonaws.com/prod";
 
 export default function Categories() {
   useRequireOrgLogin();
@@ -23,8 +24,6 @@ export default function Categories() {
     name: "",
     items: []
   }
-
-  const API_URL = "https://plx0u8g05c.execute-api.us-east-2.amazonaws.com/prod";
 
   const [categories, setCategories] = React.useState<Category[]>([])
   const [categoryName, setCategoryName] = React.useState<string>("")
@@ -269,7 +268,7 @@ export default function Categories() {
             return cat;
           }
           const updatedItems = cat.items.map((item) => item.name.trim().toLowerCase() === oldTrimmed.toLowerCase() ? editedItem : item);
-          return { ...cat, items: updatedItems}
+          return { ...cat, items: updatedItems }
         }));
       setCategoryNameWithItemToEdit("");
       setOldItemName("");
