@@ -16,9 +16,16 @@ async function queryCategoryItems(category) {
     return rows
 }
 
-async function deleteCategoryItem(item, category) {
-    const query = 'DELETE FROM category_items WHERE item_name = ? AND category_name = ?'
-    const [result] = await pool.execute(query, [item, category])
+async function addCategoryItem(item, category, costLow, costHigh) {
+    const query = 'INSERT INTO category_items (item_name, category_name, low_value, high_value) VALUES (?, ?, ?, ?)'
+
+    const[result] = await pool.execute(query, [
+        item,
+        category,
+        costLow,
+        costHigh
+    ])
+    
     return result?.affectedRows
 }
 
@@ -28,7 +35,7 @@ function sqlErrorMessage(err, item) {
         return "Database connection could not be secured"
     }
     else if (err.code === 'ER_BAD_NULL_ERROR' || err.errno === 1048) {
-        return "Missing required information to add a wishlist item"
+        return "Missing required information to add a category item"
     }
     else if (err.code === 'ER_DUP_ENTRY' || err.errno === 1062) {
         return `Provided category item ${item} already exists in a category`
@@ -45,24 +52,27 @@ function sqlErrorMessage(err, item) {
 }
 
 export const handler = async (event) => {
-    if (event?.body) {
-        event = JSON.parse(event.body)
-    }
 
-    const { token, category, itemName: item } = event
-    if (!item?.trim()) {
-        return constructResponse(400, "No item provided");
-    }
-    if (!category?.trim()) {
-        return constructResponse(400, "No category provided");
-    }
-    const constructResponse = (code, payload) => {
+	const constructResponse = (code, payload) => {
         return {
             statusCode: code,
             headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
             body: JSON.stringify(payload)
         }
     }
+
+    if (event?.body) {
+        event = JSON.parse(event.body)
+    }
+
+    const { token, category, item, costLow, costHigh } = event
+    if (!item?.trim()) {
+        return constructResponse(400, "No item provided");
+    }
+    if (!category?.trim()) {
+        return constructResponse(400, "No category provided");
+    }
+    
     try {
         const data = jwt.verify(token, jwt_secret)
         if (!data?.admin) {
@@ -74,8 +84,8 @@ export const handler = async (event) => {
     }
 
     try {
-        if (! await deleteCategoryItem(item, category)) {
-            return constructResponse(400, `${item} in category ${category} was not found`)
+        if (! await addCategoryItem(item, category, costLow, costHigh)) {
+            return constructResponse(400, `Failed to add category item.`)
         }
         const rows = await queryCategoryItems(category)
         const result = {
@@ -94,6 +104,6 @@ export const handler = async (event) => {
     // - Connection issues to the database (Cannot connect in the first place or disconnect while using it).
     // - Missing information that was supposed to be inputted.
     catch (err) {
-        return constructResponse(400, sqlErrorMessage(err))
+        return constructResponse(400, sqlErrorMessage(err,item))
     }
 }
