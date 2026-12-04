@@ -184,7 +184,7 @@ export class BackStack extends cdk.Stack {
     const organizationDashboard_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationDashboard", lambdaNodeProps("organizationDashboard"))
     addMethodLambda(organizationDashboardResource, "POST", organizationDashboard_fn)
 
-    const organizationListcenter_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationListcenter", lambdaNodeProps("default"))
+    const organizationListcenter_fn = new lambdaNodejs.NodejsFunction(this, "OrganizationListcenter", lambdaNodeProps("organizationListCenter"))
     addMethodLambda(organizationListcenterResource, "POST", organizationListcenter_fn)
 
     // /api/organization/category/
@@ -221,10 +221,10 @@ export class BackStack extends cdk.Stack {
     const donationcenterDelete_fn = new lambdaNodejs.NodejsFunction(this, "DonationCenterDelete", lambdaNodeProps("donationCenterDelete"))
     addMethodLambda(donationcenterDeleteResource, "POST", donationcenterDelete_fn)
 
-    const donationcenterDashboard_fn = new lambdaNodejs.NodejsFunction(this, "DonationCenterDashboard", lambdaNodeProps("default"))
+    const donationcenterDashboard_fn = new lambdaNodejs.NodejsFunction(this, "DonationCenterDashboard", lambdaNodeProps("donationCenterDashboard"))
     addMethodLambda(donationcenterDashboardResource, "POST", donationcenterDashboard_fn)
     
-    const donationcenterInventory_fn = new lambdaNodejs.NodejsFunction(this, "DonationCenterInventory", lambdaNodeProps("default"))
+    const donationcenterInventory_fn = new lambdaNodejs.NodejsFunction(this, "DonationCenterInventory", lambdaNodeProps("donationCenterInventory"))
     addMethodLambda(donationcenterInventoryResource, "POST", donationcenterInventory_fn)
 
     // /api/donationcenter/wishlist/  
