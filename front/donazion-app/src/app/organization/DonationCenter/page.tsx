@@ -28,6 +28,7 @@ async function listDonationCenters(page: number): Promise<ListCentersResult> {
 }
 
 export default function organizationDonoCentersList() {
+  useRequireOrgLogin();
   // Constants / data
   const [centers, setCenters] = useState<{ name: string }[]>([]);
   const [page, setPage] = useState(1);
