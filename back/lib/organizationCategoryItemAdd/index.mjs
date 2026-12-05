@@ -16,69 +16,53 @@ async function queryCategoryItems(category) {
     return rows
 }
 
-/** @param {{name: string, costLow: string, costHigh: string}[]} items */
-async function addCategoryItems(items, category) {
-    const itemCount = items?.length
-    if (!itemCount) {
-        return 0
-    }
-    let queryValues = "(?,?,?,?),".repeat(itemCount)
-    queryValues = queryValues.substring(0, queryValues.length - 1)
-    const query = 'INSERT INTO category_items (item_name, category_name, low_value, high_value) VALUES ' + queryValues 
-    const expandedItems = items.flatMap(item => {
-        if (!item?.name) {
-            throw new Error("item name not provided for an item")
-        } else if (!item?.costLow || !item?.costHigh) {
-            throw new Error(`${item.name} was missing required values`)
-        } 
-        return [item?.name, category, item?.costLow, item?.costHigh]}
-    )
-    const[result] = await pool.execute(query, expandedItems)
-    
+async function deleteCategoryItem(item, category) {
+    const query = 'DELETE FROM category_items WHERE item_name = ? AND category_name = ?'
+    const [result] = await pool.execute(query, [item, category])
     return result?.affectedRows
 }
 
 // props?: {item: string, category: string}
-function sqlErrorMessage(err) {
+function sqlErrorMessage(err, item) {
     if (err.code === 'PROTOCOL_CONNECTION_LOST' || err.code === 'ECONNREFUSED') {
         return "Database connection could not be secured"
     }
     else if (err.code === 'ER_BAD_NULL_ERROR' || err.errno === 1048) {
-        return "Missing required information to add category items"
+        return "Missing required information to add a wishlist item"
     }
     else if (err.code === 'ER_DUP_ENTRY' || err.errno === 1062) {
-        return `A provided category item already exists in a category`
+        return `Provided category item ${item} already exists in a category`
+    }
+    else if (err.code === 'ER_BAD_FIELD_ERROR') {
+        return `category item ${item} was not found`
     }
     else if (err.code == 'ER_NO_REFERENCED_ROW_2' || err.errno === 1452) {
-        return `Provided category to add an item to does not exist`
+        return `Provided category to add item to does not exist`
     }
     else {
-        return "Error: " + err
+        return "SQL error: " + err
     }
 }
 
 export const handler = async (event) => {
+    if (event?.body) {
+        event = JSON.parse(event.body)
+    }
 
-	const constructResponse = (code, payload) => {
+    const { token, category, itemName: item } = event
+    if (!item?.trim()) {
+        return constructResponse(400, "No item provided");
+    }
+    if (!category?.trim()) {
+        return constructResponse(400, "No category provided");
+    }
+    const constructResponse = (code, payload) => {
         return {
             statusCode: code,
             headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
             body: JSON.stringify(payload)
         }
     }
-
-    if (event?.body) {
-        event = JSON.parse(event.body)
-    }
-
-    const { token, category, items } = event
-    if (!items.length) {
-        return constructResponse(400, "No item provided");
-    }
-    if (!category?.trim()) {
-        return constructResponse(400, "No category provided");
-    }
-    
     try {
         const data = jwt.verify(token, jwt_secret)
         if (!data?.admin) {
@@ -90,8 +74,8 @@ export const handler = async (event) => {
     }
 
     try {
-        if (! await addCategoryItems(items, category)) {
-            return constructResponse(400, `Failed to add category item.`)
+        if (! await deleteCategoryItem(item, category)) {
+            return constructResponse(400, `${item} in category ${category} was not found`)
         }
         const rows = await queryCategoryItems(category)
         const result = {
