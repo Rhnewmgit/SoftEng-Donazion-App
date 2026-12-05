@@ -120,6 +120,64 @@ export default function Categories() {
     }
   }
 
+  const getCategoyItems = async (categoryName: string) => {
+    const trimmed = categoryName.trim();
+    if(!trimmed) return;
+
+    const token = localStorage.getItem("orgToken");
+    
+    try{
+      const response = await fetch(`${API_URL}/api/organization/categoryitem/get`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+          token: token,
+          category: trimmed })
+      });
+
+      const data = await response.json();
+
+      console.log("Response status:", response.status);
+      console.log("Category items response:", data);
+
+      if(!response.ok){
+        alert(data.error || "Failed to get items for category");
+        return;
+      }
+
+      setCategories((prev) =>
+      prev.map((cat) => {
+        if (cat.name !== trimmed) {
+          return cat;
+        }
+        return {
+          ...cat,
+          items: data.items.map((item: {
+            name: string;
+            costLow: number;
+            costHigh: number;
+          }) => ({
+            name: item.name,
+            lowPrice: item.costLow,
+            highPrice: item.costHigh
+          }))
+        }
+      }))
+    } 
+    catch (error) {
+    console.error("Error getting items for category:", error);
+    alert("Could not connect to the server.")
+    }
+  }
+
+  React.useEffect(() => {
+    if (selectedCategory.name) {
+      getCategoyItems(selectedCategory.name);
+    }
+  }, [selectedCategory.name]);
+
   const addItemToCategory = async (category: Category, itemName: string, itemLowPrice: number, itemHighPrice: number) => {
     const trimmed = itemName.trim();
     if (!trimmed) return;
