@@ -36,4 +36,5 @@ export function useRequireDonLogin() {
 // Log Out: erase the token from the notebook.
 export function logOutDon() {
   localStorage.removeItem("donToken");
+  localStorage.removeItem("donName");
 }

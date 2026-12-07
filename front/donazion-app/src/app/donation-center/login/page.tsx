@@ -45,6 +45,7 @@ export default function DonationCenter() {
 
     if (result.statusCode === 200) {
       localStorage.setItem("donToken", result.body.token ?? ""); 
+      localStorage.setItem("donName", result.body.name ?? Name);
       router.push("/donation-center/dashboard");
     } else {
       setError(result.body.error ?? "Login failed"); // Something iS wrong
