@@ -27,7 +27,6 @@ export default function Categories() {
 
   const [categories, setCategories] = React.useState<Category[]>([])
   const [categoryName, setCategoryName] = React.useState<string>("")
-  const [pendingItems, setPendingItems] = React.useState<Item[]>([])
   const [selectedCategory, setSelectedCategory] = React.useState<Category>(emptyCategory)
   const currentCategory = categories.find((cat) => cat.name === selectedCategory.name);
   const [itemName, setItemName] = React.useState<string>("")
@@ -179,89 +178,180 @@ export default function Categories() {
     }
   }, [selectedCategory.name]);
 
-  const uploadItemstoCategory = async (category: Category) => {
-      
-    if (pendingItems.length === 0) {
-      alert("No items to add. Please add items before submitting.");
-      return;
-    }
+  const addItemToCategory = async (category: Category, itemName: string, itemLowPrice: number, itemHighPrice: number) => {
+    const trimmed = itemName.trim();
+    if (!trimmed) return;
+
+    if (!Number.isFinite(itemLowPrice) || !Number.isFinite(itemHighPrice) || itemLowPrice < 0 || itemHighPrice < itemLowPrice) return;
 
     const token = localStorage.getItem("orgToken");
-
-    if (!token) {
-      alert("No token found. Please log in again.");
-      return;
-    }
 
     try {
       const response = await fetch(`${API_URL}/api/organization/categoryitem/add`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           token: token,
           category: category.name,
-          items: pendingItems.map(item => ({
-            name: item.name,
-            costLow: item.lowPrice,
-            costHigh: item.highPrice
-          }))
+          item: trimmed,
+          costLow: itemLowPrice,
+          costHigh: itemHighPrice
         })
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        alert(data.error || "Failed to add items to category");
+        alert(data.error || "Failed to add item");
         return;
       }
 
-      // Update the category's items in the state
       setCategories((prev) =>
         prev.map((cat) => {
           if (cat.name !== category.name) {
             return cat;
           }
+
+          const hasItem = cat.items.some(
+            (item) =>
+              item.name.trim().toLowerCase() === trimmed.toLowerCase()
+          )
+
+          if (hasItem) {
+            return cat;
+          }
+
+          const newItem: Item = {
+            name: trimmed,
+            lowPrice: itemLowPrice,
+            highPrice: itemHighPrice
+          }
+
           return {
             ...cat,
-            items: [...cat.items, ...pendingItems]
+            items: [...cat.items, newItem]
           }
         })
-      );
+      )
 
-      // Clear pending items after successful addition
-      setPendingItems([]);
-    } catch (error) {
-      console.error("Error adding items to category:", error);
-      alert("Could not connect to the server.");
+      setItemName("")
+      setItemLowPrice("")
+      setItemHighPrice("")
+    }
+    catch (error) {
+      console.error("Error adding item:", error);
+      alert("Could not connect to the server.")
     }
   }
 
-  const addPendingItem = (itemName: string, itemLowPrice: number, itemHighPrice: number) => {
+  const removeItemFromCategory = async (category: Category, itemName: string) => {
     const trimmed = itemName.trim();
     if (!trimmed) return;
-
-    if (
-      !Number.isFinite(itemLowPrice) || 
-      !Number.isFinite(itemHighPrice) || 
-      itemLowPrice < 0 || 
-      itemHighPrice < itemLowPrice){
-      alert("Invalid price range. Ensure that low price is non-negative and high price is greater than or equal to low price.");
-      return;
+    const token = localStorage.getItem("orgToken");
+    try {
+      const response = await fetch(`${API_URL}/api/organization/categoryitem/remove`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          token: token,
+          category: category.name,
+          item: trimmed
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        alert(data.error || "Failed to remove category item.");
+        return;
+      }
+      setCategories((prev) =>
+        prev.map((cat) => {
+          if (cat.name != category.name) {
+            return cat;
+          }
+          return { ...cat, items: cat.items.filter((item) => item.name.trim().toLowerCase() != trimmed.toLowerCase()) }
+        }));
+      setCategoryNameOfItemToRemove("");
+      setItemNameOfItemToRemove("");
     }
-
-    const newItem: Item = {
-      name: trimmed,
-      lowPrice: itemLowPrice,
-      highPrice: itemHighPrice
+    catch (error) {
+      console.error("Error removing category item:", error);
+      alert("Could not connect to the server.")
     }
-
-    setPendingItems((prev) => [...prev, newItem]);
-    setItemName("")
-    setItemLowPrice("")
-    setItemHighPrice("")
   }
+
+  const editItemFromCategory = async (category: Category, itemName: string, newItemName: string, costLow: number, costHigh: number) => {
+    const oldTrimmed = itemName.trim();
+    const newTrimmed = newItemName.trim();
+    if (!oldTrimmed || !newTrimmed) return;
+    if (costLow < 0 || costHigh < 0 || costLow > costHigh) return;
+    const token = localStorage.getItem("orgToken");
+    try {
+      const response = await fetch(`${API_URL}/api/organization/categoryitem/edit`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          token: token,
+          category: category.name,
+          itemName: oldTrimmed,
+          newItemName: newTrimmed,
+          costLow,
+          costHigh
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        alert(data.error || "Failed to edit category");
+        return;
+      }
+      const editedItem: Item = {
+        name: newTrimmed,
+        lowPrice: costLow,
+        highPrice: costHigh
+      }
+      setCategories((prev) =>
+        prev.map((cat) => {
+          if (cat.name != category.name) {
+            return cat;
+          }
+          const hasItem = cat.items.some((item) => item.name.trim().toLowerCase() !== oldTrimmed.toLowerCase() && item.name.trim().toLowerCase() === newTrimmed.toLowerCase());
+          if (hasItem) {
+            return cat;
+          }
+          const updatedItems = cat.items.map((item) => item.name.trim().toLowerCase() === oldTrimmed.toLowerCase() ? editedItem : item);
+          return { ...cat, items: updatedItems }
+        }));
+      setCategoryNameWithItemToEdit("");
+      setOldItemName("");
+      setNewItemName("");
+      setNewLowPrice("");
+      setNewHighPrice("");
+    }
+    catch (error) {
+      console.error("Error editing category item:", error);
+      alert("Could not connect to the server.")
+    }
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   return (
     <div className={styles.page}>
@@ -364,35 +454,13 @@ export default function Categories() {
               </button>
             </div>
 
-          <div>
-            
-            
+            <div>
+              <h2>Items in {selectedCategory.name}</h2>
 
-            <p><input type="text" placeholder="New item name" value={itemName} onChange={(e) => setItemName(e.target.value)}/></p>
-            <p><input type="number" placeholder="Low price" value={itemLowPrice} onChange={(e) => setItemLowPrice(e.target.value)}/></p>
-            <p><input type="number" placeholder="High price" value={itemHighPrice} onChange={(e) => setItemHighPrice(e.target.value)}/></p>
-            <button type="button" className="button" disabled={!currentCategory} onClick={() => addPendingItem(itemName, Number(itemLowPrice), Number(itemHighPrice))}>Add Item</button>
-
-            <h2>Pending Items for {selectedCategory.name}</h2>
-
-            <div className = "table-row header">
-            <h3>Name:</h3>
-            <h3>Low $:</h3>
-            <h3>High $:</h3>
-          </div>
-
-          ________________________________
-   {
-      pendingItems.map(item => (
-      <div className="table-row" key={item.name}>
-        <p>{item.name}</p>
-        <p>${item.lowPrice}</p>
-        <p>${item.highPrice}</p>
-        </div>
-    ))}
-    <button type="button" className="button" disabled={!currentCategory || pendingItems.length === 0} onClick={() => uploadItemstoCategory(selectedCategory)}>Upload Items</button>
-
-            <h2>Items in {selectedCategory.name}</h2>
+              <p><input type="text" placeholder="New item name" value={itemName} onChange={(e) => setItemName(e.target.value)} /></p>
+              <p><input type="number" placeholder="Low price" value={itemLowPrice} onChange={(e) => setItemLowPrice(e.target.value)} /></p>
+              <p><input type="number" placeholder="High price" value={itemHighPrice} onChange={(e) => setItemHighPrice(e.target.value)} /></p>
+              <button type="button" className="button" disabled={!currentCategory} onClick={() => addItemToCategory(selectedCategory, itemName, Number(itemLowPrice), Number(itemHighPrice))}>Add Item</button>
 
               <h2> Remove Item {selectedCategory.name}</h2>
               <p><input type="text" placeholder="Category Name" value={aCategoryName} onChange={(e) => setCategoryNameOfItemToRemove(e.target.value)} /></p>
