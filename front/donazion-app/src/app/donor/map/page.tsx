@@ -8,9 +8,9 @@ export default function MapView() {
     <div className={styles.page}>
       <main className={styles.main}>
 
-        <h1>Prepare Box</h1>
+        <h1>Map of Donation Centers</h1>
 
-        <Link href="/donor">← Show Dashboard</Link>
+        <Link href="/donor">← Back to Dashboard</Link>
       
       </main>
     </div>
