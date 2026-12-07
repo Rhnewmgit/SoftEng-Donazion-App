@@ -1,18 +1,17 @@
-import Link from "next/link";
-import styles from "@/app/page.module.css";
-import {LeafletMap, TileLayer} from 'leaflet';
-import 'leaflet/styles.css';
+
+"use client"
+import { useState, useEffect } from "react"
+import dynamic from "next/dynamic"
+import Link from "next/link"
+import styles from "@/app/page.module.css"
+
+const Map = dynamic(() => import('./map'), {
+  ssr: false,
+  loading: () => <p>Loading map...</p>,
+});
 
 export default function MapView() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-
-        <h1>Map of Donation Centers</h1>
-
-        <Link href="/donor">← Back to Dashboard</Link>
-      
-      </main>
-    </div>
+    <Map/>
   );
 }
