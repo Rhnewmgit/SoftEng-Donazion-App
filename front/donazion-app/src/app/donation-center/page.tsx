@@ -99,6 +99,8 @@ export default function DonationCenter() {
 
         </div>
 
+        <Link href="/donation-center/dashboard/">→ Press if you are already logged in</Link>
+
         <Link href="/">← back</Link>
 
 

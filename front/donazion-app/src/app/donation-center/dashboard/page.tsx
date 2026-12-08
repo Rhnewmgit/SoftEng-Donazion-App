@@ -28,6 +28,37 @@ async function getDcDashboard(name: string, token: string): Promise<DcDashResult
 }
 
 
+
+
+
+
+type WishlistResult = { statusCode: number; body: { wishList?: string[]; error?: string } };
+
+async function callWishlist(action: "add" | "remove" | "get", item: string): Promise<WishlistResult> {
+  try {
+    const response = await fetch(`${API_URL}/api/donationcenter/wishlist/${action}`, {
+      method: "POST",
+      body: JSON.stringify({
+        name: localStorage.getItem("donName") ?? "",
+        token: localStorage.getItem("donToken") ?? "",
+        item,
+      }),
+    });
+    const data = await response.json();
+    if (response.status === 200) {
+      return { statusCode: 200, body: { wishList: (data.wishList ?? []).map((w: { item: string }) => w.item) } };
+    }
+    return { statusCode: response.status, body: { error: String(data) } };
+  } catch {
+    return { statusCode: 500, body: { error: "Could not reach the server" } };
+  }
+}
+
+
+
+
+
+
 export default function DonationCenterDashboard() {
   
   useRequireDonLogin();
@@ -46,6 +77,9 @@ export default function DonationCenterDashboard() {
   const [dash, setDash] = useState<{ itemCount: number; value: number } | null>(null);
   const [dashError, setDashError] = useState("");
 
+  const [wishList, setWishList] = useState<string[]>([]);
+  const [wishError, setWishError] = useState("");
+
   useEffect(() => {
     async function loadDashboard() {
       const name = localStorage.getItem("donName") ?? "";
@@ -58,15 +92,41 @@ export default function DonationCenterDashboard() {
       }
     }
     loadDashboard();
+        async function loadWishlist() {
+      const result = await callWishlist("get", "");
+      if (result.statusCode === 200) {
+        setWishList(result.body.wishList ?? []);
+      } else {
+        setWishError(result.body.error ?? "Could not load wishlist");
+      }
+    }
+    loadWishlist();
   }, []);
 
 
   const addWishlistItem = async () => {
+    setWishError("");
+    if (WishlistItem.trim() === "") { setWishError("Type an item first"); return; }
+    const result = await callWishlist("add", WishlistItem.trim());
+    if (result.statusCode === 200) {
+      setWishList(result.body.wishList ?? []);
+      setWishlistItem("");
+    } else {
+      setWishError(result.body.error ?? "Could not add item");
     }
+  }
 
   const removeWishlistItem = async () => {
-       
+    setWishError("");
+    if (WishlistItem.trim() === "") { setWishError("Type an item first"); return; }
+    const result = await callWishlist("remove", WishlistItem.trim());
+    if (result.statusCode === 200) {
+      setWishList(result.body.wishList ?? []);
+      setWishlistItem("");
+    } else {
+      setWishError(result.body.error ?? "Could not remove item");
     }
+  }
 
   const removeFromOrganization = async (name: string, password: string) => {
 
@@ -107,7 +167,7 @@ export default function DonationCenterDashboard() {
     }
   }
     
-  return (
+  return ( 
      <div className={styles.page}>
         <main className={styles.main}>
    
@@ -128,13 +188,21 @@ export default function DonationCenterDashboard() {
 
           <Link
             className={styles.primary}
-            href="/donation-center/login">
+            href="/donation-center/inventory">
             List Inventory
           </Link>
 
           {/*Wishlist Item text box  */}
 
-          <label>Add Wishlist Item:</label>
+          <h2>Wishlist</h2>
+          <ul>
+            {wishList.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+          </ul>
+          {wishError && <p style={{ color: "red" }}>{wishError}</p>}
+
+          <label>Add or remove Wishlist Item:</label>
 
           <input data-testid="WishlistItem" value={WishlistItem}
             onChange={(e) => setWishlistItem(e.target.value)} />
@@ -172,6 +240,8 @@ export default function DonationCenterDashboard() {
 
 
         <Link href="/donation-center" onClick={logOutDon}>← Log Out</Link>
+
+        <Link href="/donation-center">← back</Link>
       </main>
     </div>
   );
