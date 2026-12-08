@@ -17,8 +17,9 @@ type CenterSearchResult = {
 const PAGE_SIZE = 3
 
 async function searchDonationCenters(itemName: string, page: number): Promise<CenterSearchResult> {
-  if (!itemName?.trim) {
-    return { statusCode: 500, body: { error: "No item provided" } }
+  itemName = itemName?.trim()
+  if (!itemName) {
+    return { statusCode: 400, body: { error: "No item provided" } }
   }
   try {
     const response = await fetch(`${API_URL}/api/donor/wishlist`, {
@@ -42,11 +43,10 @@ export default function DonorDashboard() {
 
   async function loadCenters() {
     setError("")
-    if (!inputItem?.trim) {
+    if (!inputItem?.trim()) {
       return
     }
     const result = await searchDonationCenters(inputItem, page)
-
     if (result.statusCode === 200) {
       setCenters(result.body.centers ?? [])
     } else {
@@ -65,7 +65,7 @@ export default function DonorDashboard() {
 
         <h2>Donation Centers</h2>
 
-        {error && <p style={{ color: "red" }}>{error}</p>}
+        {<p style={{ color: "red" }}>{error}</p>}
 
         <ul>
           {centers.map((center) => (
