@@ -43,8 +43,8 @@ ENGINE = InnoDB;
 
 CREATE TABLE category_items (
     item_name VARCHAR(100) PRIMARY KEY NOT NULL,
-    low_value INT NOT NULL,
-    high_value INT NOT NULL,
+    low_value DOUBLE NOT NULL,
+    high_value DOUBLE NOT NULL,
     category_name VARCHAR(100) NOT NULL,
     CONSTRAINT foreign_category_name
         FOREIGN KEY (category_name)
@@ -57,7 +57,7 @@ ENGINE = InnoDB;
 CREATE TABLE items (
     id BINARY(16) PRIMARY KEY NOT NULL,
     item_name VARCHAR(100) NOT NULL,
-    value INT NOT NULL,
+    value DOUBLE NOT NULL,
     donation_center_name VARCHAR(100) NOT NULL,
     CONSTRAINT foreign_category_item_name
         FOREIGN KEY (item_name)
