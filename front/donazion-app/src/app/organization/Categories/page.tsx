@@ -222,7 +222,11 @@ export default function Categories() {
       setCategoryNameOfItemToRemove("");
       setItemNameOfItemToRemove("");
     }
-  }, [selectedCategory.name]);
+    catch (error) {
+      console.error("Error removing item:", error);
+      alert("Could not connect to the server.")
+    }
+  }
 
   const uploadItemstoCategory = async (category: Category) => {
       
