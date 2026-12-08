@@ -455,6 +455,7 @@ export default function Categories() {
         <p>{item.name}</p>
         <p>${item.lowPrice}</p>
         <p>${item.highPrice}</p>
+        <button type="button" className="button" onClick={() => removeItemFromCategory(selectedCategory, item.name)}>Remove</button>
         </div>
     ))}
     
