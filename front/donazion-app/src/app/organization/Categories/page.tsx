@@ -222,7 +222,11 @@ export default function Categories() {
       setCategoryNameOfItemToRemove("");
       setItemNameOfItemToRemove("");
     }
-  }, [selectedCategory.name]);
+    catch (error) {
+      console.error("Error removing item:", error);
+      alert("Could not connect to the server.")
+    }
+  }
 
   const uploadItemstoCategory = async (category: Category) => {
       
@@ -451,6 +455,7 @@ export default function Categories() {
         <p>{item.name}</p>
         <p>${item.lowPrice}</p>
         <p>${item.highPrice}</p>
+        <button type="button" className="button" onClick={() => removeItemFromCategory(selectedCategory, item.name)}>Remove</button>
         </div>
     ))}
     

@@ -98,6 +98,7 @@ export default function DonationCenter() {
         </div>
 
         <Link href="/">← back</Link>
+        <Link href="/donation-center/dashboard/">→ Press if you are already logged in</Link>
 
 
         {error && <p style={{ color: "red" }}>{error}</p>}
