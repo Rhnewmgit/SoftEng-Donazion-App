@@ -51,7 +51,7 @@ type LoginResult = { statusCode: number; body: { name?: string; token?: string; 
       return {
         statusCode: response.status,
         body: {
-          error: data.error || "Registration failed"
+          error: data || "Registration failed"
         }
       };
 
