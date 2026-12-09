@@ -8,7 +8,7 @@ const API_URL = "https://plx0u8g05c.execute-api.us-east-2.amazonaws.com/prod";
 
 type ListCentersResult = {
   statusCode: number;
-  body: { centers?: { name: string }[]; error?: string };
+  body: { centers?: { name: string; itemCount: number; value: number }[]; error?: string };
 };
 
 const PAGE_SIZE = 3;
@@ -30,7 +30,7 @@ async function listDonationCenters(page: number): Promise<ListCentersResult> {
 export default function organizationDonoCentersList() {
   useRequireOrgLogin();
   // Constants / data
-  const [centers, setCenters] = useState<{ name: string }[]>([]);
+  const [centers, setCenters] = useState<{ name: string; itemCount: number; value: number }[]>([]);
   const [page, setPage] = useState(1);
   const [error, setError] = useState("");
   // functions
@@ -54,7 +54,7 @@ export default function organizationDonoCentersList() {
         {error && <p style={{ color: "red" }}>{error}</p>}
         <ul>
           {centers.map((center) => (
-            <li key={center.name}>{center.name}</li>
+            <li key={center.name}>{center.name}: {center.itemCount} items, ${Number(center.value).toFixed(2)}</li>
           ))}
         </ul>
         <p>Page {page}</p>
