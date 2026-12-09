@@ -27,6 +27,7 @@ export default function Categories() {
 
   const [categories, setCategories] = React.useState<Category[]>([])
   const [categoryName, setCategoryName] = React.useState<string>("")
+  const [selectedItem, setSelectedItem] = React.useState<Item>({ name: "", lowPrice: 0, highPrice: 0 })
   const [pendingItems, setPendingItems] = React.useState<Item[]>([])
   const [selectedCategory, setSelectedCategory] = React.useState<Category>(emptyCategory)
   const currentCategory = categories.find((cat) => cat.name === selectedCategory.name);
@@ -425,15 +426,16 @@ export default function Categories() {
             <h2>Pending Items for {selectedCategory.name}</h2>
 
             <div className = "table-row header">
-            <h3>Name:</h3>
-            <h3>Low $:</h3>
-            <h3>High $:</h3>
+            <h3 style={{marginLeft: "100px"}}>Name:</h3>
+            <h3 style={{marginLeft: "90px"}}>Low$:</h3>
+            <h3 style={{marginLeft: "80px"}}>High$:</h3>
           </div>
 
-          ________________________________
+          ________________________________________________________________
    {
       pendingItems.map(item => (
       <div className="table-row" key={item.name}>
+        <input type ="checkbox" checked={item.name === selectedItem.name} onChange={() => setSelectedItem(item)}/>
         <p>{item.name}</p>
         <p>${item.lowPrice}</p>
         <p>${item.highPrice}</p>
@@ -444,14 +446,15 @@ export default function Categories() {
             <h2>Items in {selectedCategory.name}</h2>
 
     <div className = "table-row header">
-    <h3>Name:</h3>
-    <h3>Low $:</h3>
-    <h3>High $:</h3>
+    <h3 style={{marginLeft: "100px"}}>Name:</h3>
+    <h3 style={{marginLeft: "90px"}}>Low$:</h3>
+    <h3 style={{marginLeft: "80px"}}>High$:</h3>
   </div>
-   ________________________________
+    ________________________________________________________________
    {
     currentCategory?.items.map(item => (
       <div className="table-row" key={item.name}>
+        <input type ="checkbox" checked={item.name === selectedItem.name} onChange={() => setSelectedItem(item)}/>
         <p>{item.name}</p>
         <p>${item.lowPrice}</p>
         <p>${item.highPrice}</p>
