@@ -25,6 +25,10 @@ export default function Categories() {
     items: []
   }
 
+  function handleError(data: any, defaultMsg: string) {
+    alert(typeof data == "string" ? data : data.error || defaultMsg)
+  } 
+
   const [categories, setCategories] = React.useState<Category[]>([])
   const [categoryName, setCategoryName] = React.useState<string>("")
   const [pendingItems, setPendingItems] = React.useState<Item[]>([])
@@ -75,43 +79,44 @@ export default function Categories() {
     setSelectedPendingName("")
   }
 
+  const loadCategories = async () => {
+    const token = localStorage.getItem("orgToken");
+    try {
+      const response = await fetch(`${API_URL}/api/organization/category/list`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: token })
+      });
+      const data = await response.json();
+      if (!response.ok) return;
+
+      const loaded: Category[] = await Promise.all(
+        data.categories.map(async (name: string) => {
+          const itemsResponse = await fetch(`${API_URL}/api/organization/categoryitem/get`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: token, category: name })
+          });
+          const itemsData = await itemsResponse.json();
+          const items: Item[] = itemsResponse.ok
+            ? itemsData.items.map((item: { name: string, costLow: number, costHigh: number }) => ({
+                name: item.name,
+                lowPrice: Number(item.costLow),
+                highPrice: Number(item.costHigh)
+              }))
+            : [];
+          return { name, items };
+        })
+      );
+      setCategories(loaded);
+    }
+    catch (error) {
+      console.error("Error loading categories:", error);
+    } 
+  }
+
   // Load saved categories and their items when the page opens
   React.useEffect(() => {
-    const loadCategories = async () => {
-      const token = localStorage.getItem("orgToken");
-      try {
-        const response = await fetch(`${API_URL}/api/organization/category/list`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ token: token })
-        });
-        const data = await response.json();
-        if (!response.ok) return;
-
-        const loaded: Category[] = await Promise.all(
-          data.categories.map(async (name: string) => {
-            const itemsResponse = await fetch(`${API_URL}/api/organization/categoryitem/get`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ token: token, category: name })
-            });
-            const itemsData = await itemsResponse.json();
-            const items: Item[] = itemsResponse.ok
-              ? itemsData.items.map((item: { name: string, costLow: number, costHigh: number }) => ({
-                  name: item.name,
-                  lowPrice: Number(item.costLow),
-                  highPrice: Number(item.costHigh)
-                }))
-              : [];
-            return { name, items };
-          })
-        );
-        setCategories(loaded);
-      }
-      catch (error) {
-        console.error("Error loading categories:", error);
-      }
-    }
     loadCategories();
   }, [])
 
@@ -149,7 +154,8 @@ export default function Categories() {
       });
       const data = await response.json();
       if (!response.ok) {
-        alert(typeof data === "string" ? data : data.error || "Failed to edit item.");
+        handleError(data, `Failed to edit item ${trimmed} in category ${category.name}`)
+        loadCategories()
         return;
       }
       setCategories((prev) =>
@@ -192,7 +198,8 @@ export default function Categories() {
       const data = await response.json();
 
       if (!response.ok) {
-        alert(typeof data === "string" ? data : data.error || "Failed to add category");
+        handleError(data, `Failed to add category ${trimmed}`)
+        loadCategories()
         return;
       }
 
@@ -231,7 +238,8 @@ export default function Categories() {
       const data = await response.json();
 
       if (!response.ok) {
-        alert(typeof data === "string" ? data : data.error || "Failed to remove category");
+        handleError(data, `Failed to remove category ${trimmed}`)
+        loadCategories()
         return;
       }
 
@@ -245,75 +253,6 @@ export default function Categories() {
     }
     catch (error) {
       console.error("Error adding category:", error);
-      alert("Could not connect to the server.")
-    }
-  }
-
-  const addItemToCategory = async (category: Category, itemName: string, itemLowPrice: number, itemHighPrice: number) => {
-    const trimmed = itemName.trim();
-    if (!trimmed) return;
-
-    if (!Number.isFinite(itemLowPrice) || !Number.isFinite(itemHighPrice) || itemLowPrice < 0 || itemHighPrice < itemLowPrice) return;
-
-    const token = localStorage.getItem("orgToken");
-
-    try {
-      const response = await fetch(`${API_URL}/api/organization/categoryitem/add`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          token: token,
-          category: category.name,
-          item: trimmed,
-          costLow: itemLowPrice,
-          costHigh: itemHighPrice
-        })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        alert(typeof data === "string" ? data : data.error || "Failed to add item");
-        return;
-      }
-
-      setCategories((prev) =>
-        prev.map((cat) => {
-          if (cat.name !== category.name) {
-            return cat;
-          }
-
-          const hasItem = cat.items.some(
-            (item) =>
-              item.name.trim().toLowerCase() === trimmed.toLowerCase()
-          )
-
-          if (hasItem) {
-            return cat;
-          }
-
-          const newItem: Item = {
-            name: trimmed,
-            lowPrice: itemLowPrice,
-            highPrice: itemHighPrice
-          }
-
-          return {
-            ...cat,
-            items: [...cat.items, newItem]
-          }
-        })
-      )
-
-      setItemName("")
-      setItemLowPrice("")
-      setItemHighPrice("")
-    }
-    catch (error) {
-      console.error("Error adding item:", error);
       alert("Could not connect to the server.")
     }
   }
@@ -337,7 +276,8 @@ export default function Categories() {
       });
       const data = await response.json();
       if (!response.ok) {
-        alert(typeof data === "string" ? data : data.error || "Failed to remove category item.");
+        handleError(data, `Failed to remove category item ${trimmed}`)
+        loadCategories()
         return;
       }
       setCategories((prev) =>
@@ -390,7 +330,8 @@ export default function Categories() {
       const data = await response.json();
 
       if (!response.ok) {
-        alert(typeof data === "string" ? data : data.error || "Failed to add items to category");
+        handleError(data, `Failed to add items to category.`)
+        loadCategories()
         return;
       }
 
