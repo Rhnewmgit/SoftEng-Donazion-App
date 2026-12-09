@@ -40,6 +40,40 @@ export default function Categories() {
   const [newItemName, setNewItemName] = React.useState<string>("")
   const [newLowPrice, setNewLowPrice] = React.useState<string>("")
   const [newHighPrice, setNewHighPrice] = React.useState<string>("")
+  const [selectedPendingName, setSelectedPendingName] = React.useState<string>("")
+  const [pendingEditName, setPendingEditName] = React.useState<string>("")
+  const [pendingEditLow, setPendingEditLow] = React.useState<string>("")
+  const [pendingEditHigh, setPendingEditHigh] = React.useState<string>("")
+
+  const selectPendingItem = (item: Item) => {
+    setSelectedPendingName(item.name)
+    setPendingEditName(item.name)
+    setPendingEditLow(String(item.lowPrice))
+    setPendingEditHigh(String(item.highPrice))
+  }
+
+  const removeItemFromPending = (name: string) => {
+    setPendingItems((prev) => prev.filter((item) => item.name !== name))
+    setSelectedPendingName("")
+  }
+
+  const editItemInPending = () => {
+    const trimmed = pendingEditName.trim();
+    const low = Number(pendingEditLow);
+    const high = Number(pendingEditHigh);
+    if (!trimmed) return;
+    if (!pendingEditLow.trim() || !pendingEditHigh.trim() || !Number.isFinite(low) || !Number.isFinite(high) || low < 0 || high < low) {
+      alert("Invalid price range. Ensure that low price is non-negative and high price is greater than or equal to low price.");
+      return;
+    }
+    if (trimmed !== selectedPendingName && pendingItems.some((item) => item.name === trimmed)) {
+      alert(`${trimmed} is already in the pending list.`);
+      return;
+    }
+    setPendingItems((prev) =>
+      prev.map((item) => item.name === selectedPendingName ? { name: trimmed, lowPrice: low, highPrice: high } : item))
+    setSelectedPendingName("")
+  }
 
   // Load saved categories and their items when the page opens
   React.useEffect(() => {
@@ -115,7 +149,7 @@ export default function Categories() {
       });
       const data = await response.json();
       if (!response.ok) {
-        alert(data.error || data || "Failed to edit item.");
+        alert(typeof data === "string" ? data : data.error || "Failed to edit item.");
         return;
       }
       setCategories((prev) =>
@@ -158,7 +192,7 @@ export default function Categories() {
       const data = await response.json();
 
       if (!response.ok) {
-        alert(data.error || "Failed to add category");
+        alert(typeof data === "string" ? data : data.error || "Failed to add category");
         return;
       }
 
@@ -197,7 +231,7 @@ export default function Categories() {
       const data = await response.json();
 
       if (!response.ok) {
-        alert(data.error || "Failed to remove category");
+        alert(typeof data === "string" ? data : data.error || "Failed to remove category");
         return;
       }
 
@@ -242,7 +276,7 @@ export default function Categories() {
       const data = await response.json();
 
       if (!response.ok) {
-        alert(data.error || "Failed to add item");
+        alert(typeof data === "string" ? data : data.error || "Failed to add item");
         return;
       }
 
@@ -303,7 +337,7 @@ export default function Categories() {
       });
       const data = await response.json();
       if (!response.ok) {
-        alert(data.error || "Failed to remove category item.");
+        alert(typeof data === "string" ? data : data.error || "Failed to remove category item.");
         return;
       }
       setCategories((prev) =>
@@ -356,7 +390,7 @@ export default function Categories() {
       const data = await response.json();
 
       if (!response.ok) {
-        alert(data.error || "Failed to add items to category");
+        alert(typeof data === "string" ? data : data.error || "Failed to add items to category");
         return;
       }
 
@@ -518,7 +552,8 @@ export default function Categories() {
 
             <h2>Pending Items for {selectedCategory.name}</h2>
 
-            <div className = "table-row header">
+            <div className = "table-row-withcheckbox header">
+            <div></div>
             <h3>Name:</h3>
             <h3>Low $:</h3>
             <h3>High $:</h3>
@@ -527,12 +562,25 @@ export default function Categories() {
           ________________________________
    {
       pendingItems.map(item => (
-      <div className="table-row" key={item.name}>
+      <div className="table-row-withcheckbox" key={item.name}>
+        <input type="checkbox" checked={item.name === selectedPendingName} onChange={() => selectPendingItem(item)}/>
         <p>{item.name}</p>
         <p>${item.lowPrice}</p>
         <p>${item.highPrice}</p>
         </div>
     ))}
+
+    {selectedPendingName && (
+      <div>
+        <h3>Edit Selected Pending Item:</h3>
+        <p><input type="text" placeholder="Item name" value={pendingEditName} onChange={(e) => setPendingEditName(e.target.value)}/></p>
+        <p><input type="number" placeholder="Low price" value={pendingEditLow} onChange={(e) => setPendingEditLow(e.target.value)}/></p>
+        <p><input type="number" placeholder="High price" value={pendingEditHigh} onChange={(e) => setPendingEditHigh(e.target.value)}/></p>
+        <button type="button" className="button" onClick={editItemInPending}>Change</button>
+        <button type="button" className="button" onClick={() => removeItemFromPending(selectedPendingName)}>Remove Selected Item</button>
+      </div>
+    )}
+    <p></p>
     <button type="button" className="button" disabled={!currentCategory || pendingItems.length === 0} onClick={() => uploadItemstoCategory(selectedCategory)}>Upload Items</button>
 
             <h2>Items in {selectedCategory.name}</h2>
