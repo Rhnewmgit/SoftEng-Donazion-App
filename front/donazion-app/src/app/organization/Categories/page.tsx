@@ -298,7 +298,7 @@ export default function Categories() {
         body: JSON.stringify({
           token: token,
           category: category.name,
-          item: trimmed
+          itemName: trimmed
         })
       });
       const data = await response.json();
