@@ -365,7 +365,13 @@ export default function Categories() {
       !Number.isFinite(itemHighPrice) || 
       itemLowPrice < 0 || 
       itemHighPrice < itemLowPrice){
-      alert("Invalid price range. Ensure that low price is non-negative and high price is greater than or equal to low price.");
+      alert(`Invalid price range ($${itemLowPrice}-$${itemHighPrice}). Ensure that low price is non-negative and high price is greater than or equal to low price.`);
+      return;
+    }
+
+        
+    if (pendingItems.some((item) => item.name === trimmed)) {
+      alert(`Item ${trimmed} is already pending to be added to the category "${currentCategory?.name}".`);
       return;
     }
 
