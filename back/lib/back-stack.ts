@@ -241,7 +241,7 @@ export class BackStack extends cdk.Stack {
     const donorListcenter_fn = new lambdaNodejs.NodejsFunction(this, "DonorListCenter", lambdaNodeProps("donorListCenter"))
     addMethodLambda(donorListCenterResource, "POST", donorListcenter_fn)
 
-    const donorDonate_fn = new lambdaNodejs.NodejsFunction(this, "DonorDonate", lambdaNodeProps("default"))
+    const donorDonate_fn = new lambdaNodejs.NodejsFunction(this, "DonorDonate", lambdaNodeProps("donorDonate"))
     addMethodLambda(donorDonateResource, "POST", donorDonate_fn)
 
     const donorWishlist_fn = new lambdaNodejs.NodejsFunction(this, "DonorWishlist", lambdaNodeProps("donorWishlist"))

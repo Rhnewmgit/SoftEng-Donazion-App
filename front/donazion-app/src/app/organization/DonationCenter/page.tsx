@@ -15,9 +15,9 @@ const PAGE_SIZE = 3;
 
 async function listDonationCenters(page: number): Promise<ListCentersResult> {
   try {
-    const response = await fetch(`${API_URL}/api/organization/category/list`, {
+    const response = await fetch(`${API_URL}/api/organization/listcenter`, {
       method: "POST",
-      body: JSON.stringify({ page, pageSize: PAGE_SIZE }),
+      body: JSON.stringify({ token: localStorage.getItem("orgToken") ?? "", page, pageSize: PAGE_SIZE }),
     });
     const data = await response.json();
     if (response.status === 200) return { statusCode: 200, body: { centers: data } };

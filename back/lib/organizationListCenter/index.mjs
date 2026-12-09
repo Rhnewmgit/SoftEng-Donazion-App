@@ -1,4 +1,4 @@
-import mysql from 'mysql2/promise'
+import mysql from 'mysql2'
 import jwt from 'jsonwebtoken'
 
 var pool = mysql.createPool({
@@ -7,6 +7,7 @@ var pool = mysql.createPool({
 	password: process.env.RDS_PASSWORD,
 	database: process.env.RDS_DATABASE
 })
+const jwt_secret = process.env.JWT_SECRET
 
 function getDonationCenterRows(page, pageSize) {
 	return new Promise((resolve, reject) => {
