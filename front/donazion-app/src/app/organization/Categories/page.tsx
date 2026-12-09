@@ -98,7 +98,6 @@ export default function Categories() {
           return;
         }
 
-<<<<<<< HEAD
       if (!response.ok) {
         alert(typeof data == "string" ? data : data.error || "Failed to add category");
         getCategories()
@@ -106,9 +105,6 @@ export default function Categories() {
       }
 
       setCategories((prev) =>
-=======
-        setCategories((prev) =>
->>>>>>> fccdc77 (fixing table)
         data.categories.map((name: string) => ({
           name,
           items: prev.find((cat) => cat.name === name)?.items ?? []
@@ -179,17 +175,9 @@ export default function Categories() {
 
       const data = await response.json();
 
-<<<<<<< HEAD
       if (!response.ok) {
         alert(typeof data == "string" ? data : data.error || "Failed to remove category");
         getCategories()
-=======
-      console.log("Response status:", response.status);
-      console.log("Category items response:", data);
-
-      if(!response.ok){
-        alert(data.error || "Failed to get items for category");
->>>>>>> fccdc77 (fixing table)
         return;
       }
 
@@ -218,7 +206,6 @@ export default function Categories() {
     }
   }
 
-<<<<<<< HEAD
   const addItemToCategory = async (category: Category, itemName: string, itemLowPrice: number, itemHighPrice: number) => {
     const trimmed = itemName.trim();
     if (!trimmed) return;
@@ -325,13 +312,6 @@ export default function Categories() {
       alert("Could not connect to the server.")
     }
   }
-=======
-  React.useEffect(() => {
-    if (selectedCategory.name) {
-      getCategoyItems(selectedCategory.name);
-    }
-  }, [selectedCategory.name]);
->>>>>>> fccdc77 (fixing table)
 
   const uploadItemstoCategory = async (category: Category) => {
       
