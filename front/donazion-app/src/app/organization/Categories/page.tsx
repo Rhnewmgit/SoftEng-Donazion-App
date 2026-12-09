@@ -508,6 +508,7 @@ export default function Categories() {
     ))}
     
           </div>
+        <button type="button" className="button" disabled={!selectedItem} onClick={}
 
           </div>
         </div>
