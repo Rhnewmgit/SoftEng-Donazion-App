@@ -104,6 +104,7 @@ export default function Categories() {
 
       if (!response.ok) {
         alert(typeof data == "string" ? data : data.error || "Failed to add category");
+        getCategories()
         return;
       }
 
@@ -143,6 +144,7 @@ export default function Categories() {
 
       if (!response.ok) {
         alert(typeof data == "string" ? data : data.error || "Failed to remove category");
+        getCategories()
         return;
       }
 
