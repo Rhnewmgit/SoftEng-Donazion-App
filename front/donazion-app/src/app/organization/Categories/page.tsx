@@ -546,7 +546,7 @@ export default function Categories() {
     ))}
     
           </div>
-        <button type="button" className="button" disabled={!selectedItem} onClick={}
+        <button type="button" className="button" disabled={!selectedItem} onClick={() => removeItemFromCategory}> Remove </button>
 
           </div>
         </div>
