@@ -36,6 +36,44 @@ export default function Categories() {
   const [itemLowPrice, setItemLowPrice] = React.useState<string>("")
   const [itemHighPrice, setItemHighPrice] = React.useState<string>("")
 
+    React.useEffect(() => {
+      getCategories()
+    }, []);
+  
+
+  const getCategories = async () => {
+    const token = localStorage.getItem("orgToken");
+
+    try {
+      const response = await fetch(`${API_URL}/api/organization/category/list`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          token: token,
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        return;
+      }
+
+      setCategories((prev) =>
+        data.categories.map((name: string) => ({
+          name,
+          items: prev.find((cat) => cat.name === name)?.items ?? []
+        })))
+
+      setCategoryName("");
+    }
+    catch (error) {
+      console.error("Error retrieving categories:", error);
+    }
+  }
+
   const addCategory = async (newCategoryName: string) => {
       const trimmed = newCategoryName.trim();
       if(!trimmed) return;
@@ -266,8 +304,8 @@ export default function Categories() {
           }
           return { ...cat, items: cat.items.filter((item) => item.name.trim().toLowerCase() != trimmed.toLowerCase()) }
         }));
-      setCategoryNameOfItemToRemove("");
-      setItemNameOfItemToRemove("");
+      // setCategoryNameOfItemToRemove("");
+      // setItemNameOfItemToRemove("");
     }
     catch (error) {
       console.error("Error removing item:", error);
