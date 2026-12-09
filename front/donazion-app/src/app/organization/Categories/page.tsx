@@ -36,12 +36,106 @@ export default function Categories() {
   const [aCategoryName, setCategoryNameOfItemToRemove] = React.useState<string>("")
   const currentCategoryToRemove = categories.find((cat) => cat.name === aCategoryName)
   const [aItemName, setItemNameOfItemToRemove] = React.useState<string>("")
-  const [categoryNameWithItemToEdit, setCategoryNameWithItemToEdit] = React.useState<string>("")
-  const categoryItemNameToEdit = categories.find((cat) => cat.name === categoryNameWithItemToEdit)
   const [oldItemName, setOldItemName] = React.useState<string>("")
   const [newItemName, setNewItemName] = React.useState<string>("")
   const [newLowPrice, setNewLowPrice] = React.useState<string>("")
   const [newHighPrice, setNewHighPrice] = React.useState<string>("")
+
+  // Load saved categories and their items when the page opens
+  React.useEffect(() => {
+    const loadCategories = async () => {
+      const token = localStorage.getItem("orgToken");
+      try {
+        const response = await fetch(`${API_URL}/api/organization/category/list`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: token })
+        });
+        const data = await response.json();
+        if (!response.ok) return;
+
+        const loaded: Category[] = await Promise.all(
+          data.categories.map(async (name: string) => {
+            const itemsResponse = await fetch(`${API_URL}/api/organization/categoryitem/get`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ token: token, category: name })
+            });
+            const itemsData = await itemsResponse.json();
+            const items: Item[] = itemsResponse.ok
+              ? itemsData.items.map((item: { name: string, costLow: number, costHigh: number }) => ({
+                  name: item.name,
+                  lowPrice: Number(item.costLow),
+                  highPrice: Number(item.costHigh)
+                }))
+              : [];
+            return { name, items };
+          })
+        );
+        setCategories(loaded);
+      }
+      catch (error) {
+        console.error("Error loading categories:", error);
+      }
+    }
+    loadCategories();
+  }, [])
+
+  const startEditItem = (item: Item) => {
+    setOldItemName(item.name)
+    setNewItemName(item.name)
+    setNewLowPrice(String(item.lowPrice))
+    setNewHighPrice(String(item.highPrice))
+  }
+
+  const editItemInCategory = async (category: Category) => {
+    const trimmed = newItemName.trim();
+    const low = Number(newLowPrice);
+    const high = Number(newHighPrice);
+    if (!trimmed) return;
+    if (!Number.isFinite(low) || !Number.isFinite(high) || low < 0 || high < low) {
+      alert("Invalid price range. Ensure that low price is non-negative and high price is greater than or equal to low price.");
+      return;
+    }
+
+    const token = localStorage.getItem("orgToken");
+
+    try {
+      const response = await fetch(`${API_URL}/api/organization/categoryitem/edit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: token,
+          categoryName: category.name,
+          itemName: oldItemName,
+          newItemName: trimmed,
+          lowCost: low,
+          highCost: high
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        alert(data.error || data || "Failed to edit item.");
+        return;
+      }
+      setCategories((prev) =>
+        prev.map((cat) => {
+          if (cat.name !== category.name) {
+            return cat;
+          }
+          return {
+            ...cat,
+            items: cat.items.map((item) =>
+              item.name === oldItemName ? { name: trimmed, lowPrice: low, highPrice: high } : item)
+          }
+        }));
+      setOldItemName("");
+    }
+    catch (error) {
+      console.error("Error editing item:", error);
+      alert("Could not connect to the server.")
+    }
+  }
 
   const addCategory = async (newCategoryName: string) => {
     const trimmed = newCategoryName.trim();
@@ -204,7 +298,7 @@ export default function Categories() {
         body: JSON.stringify({
           token: token,
           category: category.name,
-          item: trimmed
+          itemName: trimmed
         })
       });
       const data = await response.json();
@@ -455,10 +549,22 @@ export default function Categories() {
         <p>{item.name}</p>
         <p>${item.lowPrice}</p>
         <p>${item.highPrice}</p>
+        <button type="button" className="button" onClick={() => startEditItem(item)}>Edit</button>
         <button type="button" className="button" onClick={() => removeItemFromCategory(selectedCategory, item.name)}>Remove</button>
         </div>
     ))}
-    
+
+    {oldItemName && (
+      <div>
+        <h2>Edit {oldItemName}</h2>
+        <p><input type="text" placeholder="Item name" value={newItemName} onChange={(e) => setNewItemName(e.target.value)}/></p>
+        <p><input type="number" placeholder="Low price" value={newLowPrice} onChange={(e) => setNewLowPrice(e.target.value)}/></p>
+        <p><input type="number" placeholder="High price" value={newHighPrice} onChange={(e) => setNewHighPrice(e.target.value)}/></p>
+        <button type="button" className="button" onClick={() => editItemInCategory(selectedCategory)}>Save</button>
+        <button type="button" className="button" onClick={() => setOldItemName("")}>Cancel</button>
+      </div>
+    )}
+
           </div>
 
           </div>

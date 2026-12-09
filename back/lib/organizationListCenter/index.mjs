@@ -1,4 +1,4 @@
-import mysql from 'mysql2/promise'
+import mysql from 'mysql2'
 import jwt from 'jsonwebtoken'
 
 var pool = mysql.createPool({
@@ -7,10 +7,11 @@ var pool = mysql.createPool({
 	password: process.env.RDS_PASSWORD,
 	database: process.env.RDS_DATABASE
 })
+const jwt_secret = process.env.JWT_SECRET
 
 function getDonationCenterRows(page, pageSize) {
 	return new Promise((resolve, reject) => {
-		pool.query(`SELECT name FROM donation_center ORDER BY name LIMIT ? OFFSET ?`, [pageSize, (page - 1) * pageSize], (err, rows) => {
+		pool.query(`SELECT dc.name, COUNT(i.id) AS itemCount, COALESCE(SUM(i.value), 0) AS value FROM donation_center dc LEFT JOIN items i ON i.donation_center_name = dc.name GROUP BY dc.name ORDER BY dc.name LIMIT ? OFFSET ?`, [pageSize, (page - 1) * pageSize], (err, rows) => {
 			if (err) {
 				return reject(err.sqlMessage)
 			}

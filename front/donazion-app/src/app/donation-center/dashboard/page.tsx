@@ -239,7 +239,7 @@ export default function DonationCenterDashboard() {
         
 
 
-        <Link href="/donation-center" onClick={logOutDon}>← Log Out</Link>
+        <Link href="/donation-center/login" onClick={logOutDon}>← Log Out</Link>
 
         <Link href="/donation-center">← back</Link>
       </main>
