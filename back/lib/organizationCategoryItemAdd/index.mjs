@@ -47,10 +47,10 @@ function sqlErrorMessage(err) {
         return "Missing required information to add category items"
     }
     else if (err.code === 'ER_DUP_ENTRY' || err.errno === 1062) {
-        return `A provided category item already exists in a category`
+        return `One or more provided category items already exists in a category`
     }
     else if (err.code == 'ER_NO_REFERENCED_ROW_2' || err.errno === 1452) {
-        return `Provided category to add an item to does not exist`
+        return `Provided category to add items to does not exist`
     }
     else {
         return "Error: " + err
