@@ -62,8 +62,8 @@ export default function DonorBox() {
    }
 
 
-   if(!Number.isInteger(newItemValue) || newItemValue <= 0){
-     setError("Item value must be a positive whole number")
+   if(!Number.isInteger(newItemValue * 100) || newItemValue <= 0){
+     setError("Item value must be positive with no fractional cent values")
      return;
    }
 
