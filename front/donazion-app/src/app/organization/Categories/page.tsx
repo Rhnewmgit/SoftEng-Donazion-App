@@ -170,7 +170,7 @@ export default function Categories() {
       }
     }
 
-  const getCategoyItems = async (categoryName: string) => {
+  const getCategoryItems = async (categoryName: string) => {
     const trimmed = categoryName.trim();
     if(!trimmed) return;
 
@@ -289,8 +289,8 @@ export default function Categories() {
     }
   }
 
-  const editItemInPending = (itemName: string, newLowPrice: string, newHighPrice: string) => {
-    if(!(newLowPrice.trim()) && !(newHighPrice.trim())){ 
+  const editItemInPending = (itemName: string, newItemName: string, newLowPrice: string, newHighPrice: string) => {
+    if(!(newItemName.trim()) && !(newLowPrice.trim()) && !(newHighPrice.trim())){ 
       console.log("Please fill in all required fields.")
       return;
     }
@@ -304,6 +304,9 @@ export default function Categories() {
     let low = String(selectedItemInPen.lowPrice)
     let high = String(selectedItemInPen.highPrice)
 
+    if(!(newItemName.trim() === "")){
+      name = newItemName.trim()
+    }
     if(!(newLowPrice.trim() === "")){
       low = newLowPrice.trim()
     }
@@ -658,9 +661,10 @@ export default function Categories() {
     <p></p><button type="button" className="button" disabled={!currentCategory || !currentItemInPen} onClick={() => removeItemFromPending(selectedItemInPen.name)}> Remove Selected Item </button>
      <p></p>
      <h3>Edit Selected Item in Pending:</h3>
+     <input type="text" placeholder="New Item Name" value={newItemName} onChange={(e) => setnewItemName(e.target.value)}/>
      <input type="number" placeholder="New Low Price" value={newLowPrice} onChange={(e) => setnewLowPrice(e.target.value)}/>
      <input type="number" placeholder="New High Price" value={newHighPrice} onChange={(e) => setnewHighPrice(e.target.value)}/>
-     <button type="button" className="button" disabled={!currentCategory || !currentItemInPen} onClick={() => editItemInPending(selectedItemInPen.name, newLowPrice, newHighPrice)}>Change</button>
+     <button type="button" className="button" disabled={!currentCategory || !currentItemInPen} onClick={() => editItemInPending(selectedItemInPen.name, newItemName, newLowPrice, newHighPrice)}>Change</button>
     <p></p><button type="button" className="button" disabled={!currentCategory || pendingItems.length === 0} onClick={() => uploadItemstoCategory(selectedCategory)}>Upload Items</button>
 
             <h2>Items in {selectedCategory.name}</h2>
