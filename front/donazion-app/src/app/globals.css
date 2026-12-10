@@ -54,6 +54,12 @@ a {
   align-items: center;
 }
 
-.table-row.header{
+.table-row-withcheckbox{
+  display: grid;
+  grid-template-columns: 30px 100px 100px 100px;
+  align-items: center;
+}
+
+.table-row.header, .table-row-withcheckbox.header{
   font-weight: bold;
 }

@@ -51,27 +51,6 @@ export default function organizationDonoCentersList() {
   return (
     <div className={styles.page}>
       <main className={styles.main}>
-        {error && <p style={{ color: "red" }}>{error}</p>}
-        <ul>
-          {centers.map((center) => (
-            <li key={center.name}>{center.name}: {center.itemCount} items, ${Number(center.value).toFixed(2)}</li>
-          ))}
-        </ul>
-        <p>Page {page}</p>
-        <div className={styles.ctas}>
-          <button
-            className={styles.primary}
-            onClick={() => setPage(page - 1)}
-            disabled={page === 1}>
-            ← Previous
-          </button>
-          <button
-            className={styles.primary}
-            onClick={() => setPage(page + 1)}
-            disabled={centers.length < PAGE_SIZE}>
-            Next →
-          </button>
-        </div>
         <div className={styles.ctas} style={{ maxWidth: 600 + 'px' }}>
           {/* NEXT BUTTON    Doner Dashboard*/}
           <Link
@@ -99,6 +78,27 @@ export default function organizationDonoCentersList() {
           </Link>
         </div>
         <h1>Donation Centers</h1>
+        {error && <p style={{ color: "red" }}>{error}</p>}
+        <ul>
+          {centers.map((center) => (
+            <li key={center.name}>{center.name}: {center.itemCount} items, ${Number(center.value).toFixed(2)}</li>
+          ))}
+        </ul>
+        <p>Page {page}</p>
+        <div className={styles.ctas}>
+          <button
+            className={styles.primary}
+            onClick={() => setPage(page - 1)}
+            disabled={page === 1}>
+            ← Previous
+          </button>
+          <button
+            className={styles.primary}
+            onClick={() => setPage(page + 1)}
+            disabled={centers.length < PAGE_SIZE}>
+            Next →
+          </button>
+        </div>
         <Link href="/organization" onClick={logOutOrg}>← Log Out</Link>
       </main>
     </div>
