@@ -90,10 +90,10 @@ export default function ReigsterDonationCenter(){
   if (
     !Number.isFinite(longitude) ||
     !Number.isFinite(latitude) ||
-    longitude < -180 ||
-    longitude > 180 ||
-    latitude < -90 ||
-    latitude > 90
+    longitude < -90 ||
+    longitude > 90 ||
+    latitude < -180 ||
+    latitude > 180
   ) {
     setError("Please enter valid latitude and longitude values.");
     return;
@@ -190,16 +190,16 @@ export default function ReigsterDonationCenter(){
           <input data-testid="State" value={State}
             onChange={(e) => setState(e.target.value)} />
 
-        {/*Longitude text box  */}
+        {/*Latitude text box (stored in the "Longitude" field: the map reads them swapped) */}
 
-          <label>Longitude</label>
+          <label>Latitude</label>
 
           <input data-testid="Longitude" value={Longitude}
             onChange={(e) => setLongitude(e.target.value)} />
 
-        {/*Latitude text box  */}
+        {/*Longitude text box (stored in the "Latitude" field: the map reads them swapped) */}
 
-          <label>Latitude</label>
+          <label>Longitude</label>
 
           <input data-testid="Latitude" value={Latitude}
             onChange={(e) => setLatitude(e.target.value)} />
