@@ -106,7 +106,7 @@ export const handler = async (event) => {
       if(typeof item?.name !== "string" || !item.name.trim()){
         return constructResponse(400, {error: "Missing item name"})
       }
-      if(!Number(item?.value) || item.value <= 0){
+      if(!item?.value || item?.value <= 0){
         return constructResponse(400, {error: `Invalid item value: ${item?.value}`})
       }
       const categoryItem = await queryCategoryItem(
