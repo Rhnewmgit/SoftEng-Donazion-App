@@ -61,7 +61,7 @@ export default function DonorDashboard() {
   return (
     <div className={styles.page}>
       <main className={styles.main}>
-        <h1>Donor Dashboard</h1>
+        <h1>Search Centers by Wishlist Items</h1>
 
         <h2>Donation Centers</h2>
 
