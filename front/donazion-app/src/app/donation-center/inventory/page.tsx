@@ -45,6 +45,26 @@ async function listInventory(page: number): Promise<InventoryResult> {
 
 
 
+// Counts every item by asking the existing inventory API for one very large page
+async function countInventory(): Promise<number | null> {
+  try {
+    const response = await fetch(`${API_URL}/api/donationcenter/inventory`, {
+      method: "POST",
+      body: JSON.stringify({
+        name: localStorage.getItem("donName") ?? "",
+        token: localStorage.getItem("donToken") ?? "",
+        page: 1,
+        pageSize: 100000,
+      }),
+    });
+    const data = await response.json();
+    if (response.status === 200) return (data.items ?? []).length;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export default function Inventory() {
 
   useRequireDonLogin();
@@ -53,6 +73,7 @@ export default function Inventory() {
   const [items, setItems] = useState<Item[]>([]);
   const [hasNext, setHasNext] = useState(false);
   const [totalValue, setTotalValue] = useState(0);
+  const [totalItems, setTotalItems] = useState(0);
   const [page, setPage] = useState(1);
   const [error, setError] = useState("");
 
@@ -60,6 +81,13 @@ export default function Inventory() {
 
     // functions
   // Runs when the page opens AND every time `page` changes
+  // Runs once when the page opens: total item count
+  useEffect(() => {
+    countInventory().then((count) => {
+      if (count !== null) setTotalItems(count);
+    });
+  }, []);
+
   useEffect(() => {
     async function loadInventory() {
       setError("");
@@ -90,6 +118,7 @@ export default function Inventory() {
 
 
         <h2>Total value: ${totalValue.toFixed(2)}</h2>
+        <h2>Total items: {totalItems}</h2>
 
         {error && <p style={{ color: "red" }}>{error}</p>}
 
