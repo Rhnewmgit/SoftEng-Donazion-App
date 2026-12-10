@@ -21,7 +21,8 @@ async function listDonationCenters(page: number): Promise<ListCentersResult> {
     });
     const data = await response.json();
     if (response.status === 200) return { statusCode: 200, body: { centers: data } };
-    return { statusCode: response.status, body: { error: String(data) } };
+    else if (response.status === 500) return { statusCode: 500, body: { error: "Could not reach the server" }};
+    return { statusCode: response.status, body: { error: data?.message || String(data) } }
   } catch {
     return { statusCode: 500, body: { error: "Could not reach the server" } };
   }
@@ -78,7 +79,7 @@ export default function organizationDonoCentersList() {
           </Link>
         </div>
         <h1>Donation Centers</h1>
-        {error && <p style={{ color: "red" }}>{error}</p>}
+        <p style={{ color: "red" }}>{error}</p>
         <ul>
           {centers.map((center) => (
             <li key={center.name}>{center.name}: {center.itemCount} items, ${Number(center.value).toFixed(2)}</li>
