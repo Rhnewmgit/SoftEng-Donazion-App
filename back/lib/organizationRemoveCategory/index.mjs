@@ -55,7 +55,7 @@ export const handler = async (event) => {
             return constructResponse(400, "Missing required information to add a category.");
         }
         else if (err.code === 'ER_BAD_FIELD_ERROR') {
-            return constructResponse(400, "Inputted category name cannot be found.");
+            return constructResponse(400, `Inputted category ${category_name} cannot be found.`);
         } else {
             return constructResponse(400, "SQL error: " + err)
         }

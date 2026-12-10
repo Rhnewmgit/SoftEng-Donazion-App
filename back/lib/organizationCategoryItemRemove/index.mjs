@@ -23,21 +23,18 @@ async function deleteCategoryItem(item, category) {
 }
 
 // props?: {item: string, category: string}
-function sqlErrorMessage(err, item) {
+function sqlErrorMessage(err, item, category) {
     if (err.code === 'PROTOCOL_CONNECTION_LOST' || err.code === 'ECONNREFUSED') {
         return "Database connection could not be secured"
     }
     else if (err.code === 'ER_BAD_NULL_ERROR' || err.errno === 1048) {
-        return "Missing required information to add a wishlist item"
-    }
-    else if (err.code === 'ER_DUP_ENTRY' || err.errno === 1062) {
-        return `Provided category item ${item} already exists in a category`
+        return "Missing required information to remove a item"
     }
     else if (err.code === 'ER_BAD_FIELD_ERROR') {
         return `category item ${item} was not found`
     }
     else if (err.code == 'ER_NO_REFERENCED_ROW_2' || err.errno === 1452) {
-        return `Provided category to add item to does not exist`
+        return `Category ${category} to remove item from does not exist`
     }
     else {
         return "SQL error: " + err
@@ -94,6 +91,6 @@ export const handler = async (event) => {
     // - Connection issues to the database (Cannot connect in the first place or disconnect while using it).
     // - Missing information that was supposed to be inputted.
     catch (err) {
-        return constructResponse(400, sqlErrorMessage(err))
+        return constructResponse(400, sqlErrorMessage(err, item, category))
     }
 }

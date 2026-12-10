@@ -35,7 +35,7 @@ function sqlErrorMessage(err, item) {
         return `Provided item ${item} already exists in the wishlist`
     }
     else if (err.code === 'ER_BAD_FIELD_ERROR') {
-        return `Inputted wishlist item ${item} cannot be found`
+        return `Wishlist item ${item} cannot be found`
     }   
     else if (err.code == 'ER_NO_REFERENCED_ROW_2' || err.errno === 1452) {
         return `Provided item ${item} not yet registered with the organization in any category`

@@ -39,7 +39,7 @@ async function addCategoryItems(items, category) {
 }
 
 // props?: {item: string, category: string}
-function sqlErrorMessage(err) {
+function sqlErrorMessage(err, category) {
     if (err.code === 'PROTOCOL_CONNECTION_LOST' || err.code === 'ECONNREFUSED') {
         return "Database connection could not be secured"
     }
@@ -47,10 +47,10 @@ function sqlErrorMessage(err) {
         return "Missing required information to add category items"
     }
     else if (err.code === 'ER_DUP_ENTRY' || err.errno === 1062) {
-        return `A provided category item already exists in a category`
+        return `One of the provided category items already exists in a category`
     }
     else if (err.code == 'ER_NO_REFERENCED_ROW_2' || err.errno === 1452) {
-        return `Provided category to add an item to does not exist`
+        return `Provided category ${category} to add an item to does not exist`
     }
     else {
         return "Error: " + err
@@ -110,6 +110,6 @@ export const handler = async (event) => {
     // - Connection issues to the database (Cannot connect in the first place or disconnect while using it).
     // - Missing information that was supposed to be inputted.
     catch (err) {
-        return constructResponse(400, sqlErrorMessage(err))
+        return constructResponse(400, sqlErrorMessage(err, category))
     }
 }

@@ -90,11 +90,11 @@ export const handler = async (event) => {
   const {donationCenter, zip, items} = event ?? {}
 
   if(typeof donationCenter !== "string" || !donationCenter.trim()){
-    return constructResponse(400, { error: "Missing donationCenter" })
+    return constructResponse(400, { error: "No donation center provided" })
   }
 
   if(!Number.isInteger(zip) || zip < 0 || zip > 99999){
-    return constructResponse(400, { error: "Invalid ZIP code" })
+    return constructResponse(400, { error: `Invalid ZIP code: ${zip}` })
   }
 
   if(!Array.isArray(items) || items.length === 0){
@@ -117,10 +117,10 @@ export const handler = async (event) => {
         item.name.trim()
       )
       if(!categoryItem){
-        return constructResponse(400, {error: "Item not found in category"})
+        return constructResponse(400, {error: `Item ${item.name} not found in any category`})
       }
       if(item.value < categoryItem.low_value || item.value > categoryItem.high_value){
-        return constructResponse(400, {error: "Item value outside category range"})
+        return constructResponse(400, {error: `Item ${item.name} value $${item.value} outside category range ($${categoryItem.low_value}-$${categoryItem.high_value}))`})
       }
       item.name = categoryItem.item_name
     }
@@ -130,7 +130,7 @@ export const handler = async (event) => {
 
     const affectedRows = await addDonationItems(items, center.name)
     if(affectedRows !== items.length){
-      return constructResponse(500, {error: "Failed to complete donation"})
+      return constructResponse(500, {error: `Failed to complete donation: ${affectedRows} of ${items.length} items added`})
     }
 
     return constructResponse(200, {

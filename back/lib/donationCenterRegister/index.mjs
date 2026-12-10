@@ -64,7 +64,7 @@ export const handler = async (event) => {
             return constructResponse(400, "Missing required information to add a category.");
         }
         else if (err.code === 'ER_DUP_ENTRY' || err.errno === 1062) {
-            return constructResponse(400, "A donation center with that name already exists.");
+            return constructResponse(400, `A donation center with the name ${donation_center_name} already exists.`);
         } else {
             return constructResponse(400, "SQL error: " + err);
         }
