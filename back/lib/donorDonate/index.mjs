@@ -7,16 +7,16 @@ var pool = mysql.createPool({
     database: process.env.RDS_DATABASE
 })
 
-async function queryDonationCenter(donationCenter, zip){
+async function queryDonationCenter(donationCenter){
   const query = `
   SELECT name, street_address_one,
-  street_address_two, city, state, zip
+  street_address_two, city, state
   FROM donation_center
-  WHERE name = ? AND zip = ?
+  WHERE name = ?
   `
 
   const[rows] = await pool.execute(
-    query, [donationCenter, zip]
+    query, [donationCenter]
   )
   return rows[0]
 }
@@ -87,14 +87,10 @@ export const handler = async (event) => {
     return constructResponse(400, { error: "Invalid JSON" })
   }
 
-  const {donationCenter, zip, items} = event ?? {}
+  const {donationCenter, items} = event ?? {}
 
   if(typeof donationCenter !== "string" || !donationCenter.trim()){
     return constructResponse(400, { error: "No donation center provided" })
-  }
-
-  if(!Number.isInteger(zip) || zip < 0 || zip > 99999){
-    return constructResponse(400, { error: `Invalid ZIP code: ${zip}` })
   }
 
   if(!Array.isArray(items) || items.length === 0){
@@ -102,7 +98,7 @@ export const handler = async (event) => {
   }
 
   try{
-    const center = await queryDonationCenter(donationCenter.trim(), zip)
+    const center = await queryDonationCenter(donationCenter.trim())
     if(!center){
       return constructResponse(400, { error: "Donation center not found" })
     }
@@ -110,7 +106,7 @@ export const handler = async (event) => {
       if(typeof item?.name !== "string" || !item.name.trim()){
         return constructResponse(400, {error: "Missing item name"})
       }
-      if(!Number.isInteger(item?.value) || item.value <= 0){
+      if(!Number(item?.value) || item.value <= 0){
         return constructResponse(400, {error: `Invalid item value: ${item?.value}`})
       }
       const categoryItem = await queryCategoryItem(
@@ -141,6 +137,6 @@ export const handler = async (event) => {
   }
   catch(err){
     console.error("Error completing donation:", err)
-    return constructResponse(500, {error: "Failed to complete donation"})
+    return constructResponse(500, {error: "Failed to complete donation:" + err})
   }
 }
